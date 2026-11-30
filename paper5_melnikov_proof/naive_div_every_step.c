@@ -1,20 +1,29 @@
 /* ============================================================================
  * FILE 1: NAIVE APPROACH (WITHOUT PAPER [5] OPTIMIZATION)
- * ----------------------------------------------------------------------------
- * What happens WITHOUT Melnikov (2026) Section 5:
- *   On EVERY SINGLE iteration of the loop (for every idx from start to end),
- *   the thread calls index_to_password(idx) which performs L integer divisions
- *   (/ 36 and % 36) from scratch, forgetting the previous word immediately!
- *
- *   For 5,000,000 passwords of length 5:
- *   -> 5,000,000 x 5 = 25,000,000 slow CPU division (DIV) instructions!
+ * Cross-platform (Windows / macOS Intel & Apple Silicon / Linux Ubuntu)
  * ============================================================================ */
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#ifdef _WIN32
+#include <windows.h>
+static double now_sec(void) {
+    LARGE_INTEGER f, t;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&t);
+    return (double)t.QuadPart / (double)f.QuadPart;
+}
+#else
 #include <time.h>
+static double now_sec(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return ts.tv_sec + ts.tv_nsec / 1e9;
+}
+#endif
 
 #define PASS_LEN       5
 #define START_INDEX    10000000ULL
@@ -23,7 +32,6 @@
 
 static const char CHARSET[36] = "abcdefghijklmnopqrstuvwxyz0123456789";
 
-/* Naive decoder called on EVERY step of the hot loop (5 divisions per call!) */
 static void naive_index_to_password(uint64_t index, int len, char *out, uint64_t *div_counter) {
     for (int pos = len - 1; pos >= 0; --pos) {
         out[pos] = CHARSET[index % 36];
@@ -53,12 +61,10 @@ int main(void) {
     char candidate[16];
     uint64_t total_divisions = 0;
     uint64_t found_at = 0;
-    volatile uint64_t sink = 0; /* Anti-DCE guard */
+    volatile uint64_t sink = 0;
 
-    struct timespec t0, t1;
-    clock_gettime(CLOCK_MONOTONIC, &t0);
+    double t0 = now_sec();
 
-    /* ❌ NAIVE HOT LOOP: Divides idx by 36 five times on EVERY single step! */
     for (uint64_t idx = START_INDEX; idx < START_INDEX + NUM_CANDIDATES; ++idx) {
         naive_index_to_password(idx, PASS_LEN, candidate, &total_divisions);
         sink += (uint8_t)candidate[PASS_LEN - 1];
@@ -68,8 +74,7 @@ int main(void) {
         }
     }
 
-    clock_gettime(CLOCK_MONOTONIC, &t1);
-    double elapsed = (t1.tv_sec - t0.tv_sec) + (t1.tv_nsec - t0.tv_nsec) / 1e9;
+    double elapsed = now_sec() - t0;
     double speed_mcands = (NUM_CANDIDATES / elapsed) / 1e6;
 
     printf(" -> Target Found At : Index %llu ('%s')\n",
