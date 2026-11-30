@@ -1,10 +1,10 @@
-# 🔬 Live Defense Proof: Paper [5] (Melnikov, 2026) vs. Naive Approach
+# Paper [5] (Melnikov, 2026) vs. Naive Approach
 
 This directory contains standalone, side-by-side C implementations designed for live demonstration during the project defense to show how **Reference [5]** (*Serge Melnikov, "Parallelizing the Factorial Space: Multi-Core OpenMP Scaling and Scalable SIMD Acceleration... via Dual-Lane AVX2 Execution", Sept 2026*) is implemented under the hood of our engine.
 
 ---
 
-## 📂 Files in This Folder
+## Files in This Folder
 
 1. **`naive_div_every_step.c` — The Naive Approach (Without Paper [5]):**
    * Calls `index_to_password(idx)` on **every single step** of the loop, executing 5 integer division operations (`/ 36` and `% 36`) per password (`25,000,000` divisions for `5,000,000` candidates).
@@ -18,7 +18,7 @@ This directory contains standalone, side-by-side C implementations designed for 
 
 ---
 
-## 🚀 How to Run Live at the Defense
+## How to Run Live at the Defense
 
 ### Option A: Run All 3 Proofs with One Command (Windows / Mac / Linux)
 ```bash
