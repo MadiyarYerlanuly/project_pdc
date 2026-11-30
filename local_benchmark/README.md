@@ -20,15 +20,34 @@ From Terminal on macOS or the Ubuntu shell in WSL on Windows:
 ```sh
 git clone --branch benchmark/local-cpu https://github.com/MadiyarYerlanuly/project_pdc.git
 cd project_pdc
-python3 local_benchmark/run_benchmark.py --label laptop1
+python3 local_benchmark/run_benchmark.py --label Atabek
 ```
 
 If you already have the repository, fetch the branch and switch to it only
 after saving any local work: `git fetch origin` and
 `git switch --track origin/benchmark/local-cpu`. The program compiles into a
-temporary directory and places a uniquely named CSV in `benchmark_results/`
-under your current working directory. Share that CSV with the teammate collecting
-results. Do not commit it unless the team wants to publish that machine data.
+temporary directory, saves a unique local CSV in `benchmark_results/`, and
+automatically appends the run to the shared GitHub file:
+[`local_benchmark/shared_results.csv`](https://github.com/MadiyarYerlanuly/project_pdc/blob/benchmark/local-cpu/local_benchmark/shared_results.csv).
+Each teammate should replace `Atabek` with their name. GitHub results are on the
+`benchmark/local-cpu` branch. Before running again, update your clean checkout
+with `git pull --ff-only` to pick up the latest version of the benchmark.
+
+Publishing requires network access, repository write permission, Git configured
+with `user.name` and `user.email`, and an authenticated HTTPS credential helper
+that works without an interactive terminal prompt. For example, a teammate with
+GitHub CLI can run `gh auth login` and `gh auth setup-git` first. The Git identity
+for commits may be configured with `git config --global user.name "Your Name"`
+and `git config --global user.email "you@example.com"`. Follow the GitHub CLI
+prompts locally; do not share tokens in chat or put tokens in URLs.
+
+The shared CSV contains the label, trial results, OS and CPU architecture,
+compiler version, thread count, timestamp and source revision. It does not include
+the local compiler command or file paths. Anyone who can read this public GitHub
+repository can read those results. The publisher uses a temporary clone and
+retries concurrent changes without force-pushing or changing your working tree.
+If publishing fails, the script prints the saved local CSV path and a command to
+retry it without rerunning the benchmark. Use `--local-only` to skip publishing.
 
 ## Requirements
 
@@ -64,9 +83,10 @@ to the same laptop's one-thread incremental SHA-256 result.
 Examples:
 
 ```sh
-python3 local_benchmark/run_benchmark.py --label mac1 --repeats 10
-python3 local_benchmark/run_benchmark.py --threads 1,2,4,8 --hash-count 2000000
-python3 local_benchmark/run_benchmark.py --threads 1 --output-dir my_results
+python3 local_benchmark/run_benchmark.py --label Atabek --repeats 10
+python3 local_benchmark/run_benchmark.py --label Madiyar --threads 1,2,4,8 --hash-count 2000000
+python3 local_benchmark/run_benchmark.py --label Atabek --threads 1 --local-only
+python3 local_benchmark/run_benchmark.py --publish-existing benchmark_results/my_saved_run.csv
 ```
 
 Explicit thread counts require OpenMP. Automatic thread selection uses 1, 2 and

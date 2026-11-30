@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import uuid
+from publish_results import publish, source_details
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -68,8 +69,17 @@ def main():
     p.add_argument("--start", type=int, default=10000000)
     p.add_argument("--threads", default="auto", help="comma-separated thread counts, e.g. 1,2,4")
     p.add_argument("--output-dir", type=Path, default=Path("benchmark_results"))
-    p.add_argument("--label", default="", help="optional laptop identifier for CSV")
+    p.add_argument("--label", default="", help="your name or laptop identifier (required for publishing)")
+    p.add_argument("--local-only", action="store_true", help="save locally without publishing to GitHub")
+    p.add_argument("--publish-existing", type=Path, metavar="CSV", help="publish a previously saved local CSV and exit")
     args = p.parse_args()
+    if args.publish_existing:
+        if args.local_only:
+            p.error("--publish-existing and --local-only cannot be combined")
+        publish(args.publish_existing, ROOT)
+        return
+    if not args.local_only and not args.label.strip():
+        p.error("--label is required when publishing; for example --label Atabek")
     if args.repeats < 1 or args.start < 0 or min(args.generation_count, args.hash_count) < 1 or args.start + max(args.generation_count, args.hash_count) > KEYSPACE:
         p.error(f"counts must be positive and ranges must end at or before {KEYSPACE}; repeats >= 1")
     try:
@@ -120,10 +130,14 @@ def main():
         for n in sorted(threads):
             speedup = baseline / medians[("sha256", "incremental", n)]
             print(f"  {n} thread(s): {speedup:.2f}x; efficiency {100*speedup/n:.1f}%")
-        stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        now = datetime.datetime.now(datetime.timezone.utc)
+        stamp = now.strftime("%Y%m%dT%H%M%SZ")
+        run_id = uuid.uuid4().hex
+        revision, dirty = source_details(ROOT)
         args.output_dir.mkdir(parents=True, exist_ok=True)
-        out = args.output_dir / f"local_benchmark_{stamp}_{uuid.uuid4().hex[:8]}.csv"
-        metadata = dict(laptop_label=args.label, platform=platform.platform(), machine=platform.machine(), processor=platform.processor(),
+        out = args.output_dir / f"local_benchmark_{stamp}_{run_id[:8]}.csv"
+        metadata = dict(run_id=run_id, run_utc=now.isoformat(), source_revision=revision, source_dirty=dirty,
+                        laptop_label=args.label.strip(), platform=platform.platform(), machine=platform.machine(), processor=platform.processor(),
                         logical_cpus=os.cpu_count(), compiler=compiler, compile_command=command,
                         openmp=openmp, block_size=65536)
         with out.open("w", newline="", encoding="utf-8") as f:
@@ -132,6 +146,13 @@ def main():
             writer.writerows([dict(row, **metadata) for row in rows])
         print(f"\nRaw trials saved to {out.resolve()}")
         print("Compare median times only within the same workload. These are local CPU tests, not cluster results.")
+        if not args.local_only:
+            print("Publishing results to the team's shared GitHub CSV...")
+            try:
+                publish(out, ROOT)
+            except (RuntimeError, OSError) as exc:
+                raise RuntimeError(f"Results remain saved locally at {out.resolve()}.\n"
+                                   f"To retry: python3 local_benchmark/run_benchmark.py --publish-existing {shlex.quote(str(out.resolve()))}\n{exc}") from exc
 
 
 if __name__ == "__main__":
