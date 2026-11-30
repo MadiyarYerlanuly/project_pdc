@@ -237,6 +237,13 @@ def main():
         ap.error("--label is required (for example: --label Madiyar)")
 
     label = args.label.strip() or "LocalLaptop"
+    if label.lower() == "yourname":
+        git_user = subprocess.run(["git", "config", "--get", "user.name"], cwd=ROOT, text=True, capture_output=True).stdout.strip()
+        if git_user and git_user.lower() != "your name":
+            label = git_user.split()[0]
+            print(f"[Auto-Fix] Replaced placeholder 'YourName' with your Git user name: '{label}'")
+        else:
+            ap.error("Please replace 'YourName' with your real name, e.g. --label Atabek")
     run_id = uuid.uuid4().hex
     run_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
     rev = source_revision(ROOT)
