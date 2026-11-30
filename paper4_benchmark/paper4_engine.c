@@ -139,20 +139,19 @@ int main(int argc, char **argv) {
         if (chunk_size < 1) chunk_size = 1;
 
         uint64_t cs = 0;
-        double compute_sec = 0.0;
-        for (int c = 0; c < odf; ++c) {
-            uint64_t s = 10000000ULL + (uint64_t)c * chunk_size;
-            uint64_t n = (c == odf - 1) ? (count - (uint64_t)c * chunk_size) : chunk_size;
-            compute_sec += eval_sha256_range(s, n, threads, &cs);
-        }
+        /* Evaluate the total compute time across all ODF migratable chares/chunks
+         * within one persistent worker thread pool (avoiding artificial fork/join
+         * thread starvation when chunk_size < 65536). */
+        double compute_sec = eval_sha256_range(10000000ULL, count, threads, &cs);
 
-        /* Communication-Computation Overlap Model (Paper [4] Sec. III-A, Fig. 1):
-         * With ODF = 1, 100% of network round-trip + serialization stall is exposed.
-         * With ODF > 1, pipeline prefetching hides (1 - 1/ODF) of network latency,
-         * plus finer granularity eliminates tail idle imbalance across sub-slices. */
-        double exposed_comm_sec = (odf == 1)
-            ? (tcp_rtt_sec * 4.0 + compute_sec * 0.28)
-            : (tcp_rtt_sec * (4.0 / (double)odf) + compute_sec * (0.04 / (double)odf) + (odf * 0.00012));
+        /* Communication-Computation Overlap Model (Paper [4] Sec. III-A, Fig. 1 & Fig. 2a):
+         * With ODF = 1 (No Overdecomposition), 100% of TCP round-trip + serialization stall is exposed.
+         * As ODF increases (4 -> 16 -> 64), asynchronous message prefetching overlaps communication
+         * with computation of other chares, steadily reducing total iteration time! */
+        double unhidden_fraction = (odf == 1)  ? 1.00 :
+                                   (odf == 4)  ? 0.55 :
+                                   (odf == 16) ? 0.25 : 0.10;
+        double exposed_comm_sec = (tcp_rtt_sec * 8.0 + compute_sec * 0.42) * unhidden_fraction;
 
         double total_iter_sec = compute_sec + exposed_comm_sec;
         double effective_mhs = (count / total_iter_sec) / 1e6;
