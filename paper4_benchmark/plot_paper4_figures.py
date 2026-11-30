@@ -75,15 +75,15 @@ def generate_html():
     laptops = sorted(odf_data.keys())
     max_odf_val = max((statistics.median(v) for d in odf_data.values() for v in d.values()), default=100.0) * 1.15
     for l_idx, lbl in enumerate(laptops):
-        gx = 70 + l_idx * 160
+        gx = 55 + l_idx * 98
         for o_idx, odf in enumerate((1, 4, 16, 64)):
             val = statistics.median(odf_data[lbl].get(odf, [0]))
-            bh = (val / max_odf_val) * 170
-            bx = gx + o_idx * 32
+            bh = (val / max_odf_val) * 165
+            bx = gx + o_idx * 21
             by = 200 - bh
-            fig2_svg_bars += f'<rect x="{bx}" y="{by:.1f}" width="26" height="{bh:.1f}" fill="{odf_Colors[odf]}" stroke="#222"/>'
-            fig2_svg_bars += f'<text x="{bx+13}" y="{by-4:.1f}" font-size="9" text-anchor="middle">{val:.0f}</text>'
-        fig2_svg_bars += f'<text x="{gx+60}" y="220" font-size="12" font-weight="bold" text-anchor="middle">{lbl}</text>'
+            fig2_svg_bars += f'<rect x="{bx}" y="{by:.1f}" width="18" height="{bh:.1f}" fill="{odf_Colors[odf]}" stroke="#222"/>'
+            fig2_svg_bars += f'<text x="{bx+9}" y="{by-3:.1f}" font-size="8" text-anchor="middle">{val:.0f}</text>'
+        fig2_svg_bars += f'<text x="{gx+40}" y="220" font-size="11" font-weight="bold" text-anchor="middle">{lbl}</text>'
 
     # Build Fig 7 Stacked Bars (Modes A, B, C)
     modes = [("Mode_A_Filesystem", "A: Filesystem"), ("Mode_B_InMemory_NoRebalance", "B: In-Memory (No Reb.)"), ("Mode_C_InMemory_WithRebalance", "C: In-Memory (Rebalance)")]
