@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<title>Paper [4] Reproduced Figures — Mini-Spark Adaptive Runtime</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 1060px; margin: 24px auto; padding: 0 16px; color: #1e293b; background: #f8fafc; }
+  h1 { color: #0f172a; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin-bottom: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; font-size: 14px; }
+  th { background: #f1f5f9; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+</style>
+</head>
+<body>
+  <h1>📊 Paper [4] Reproduced Experimental Figures (Bhosale, Kale &amp; IBM Research, 2026)</h1>
+  <p>Generated automatically from <code>paper4_benchmark/shared_results_paper4.csv</code> across team laptops.</p>
+
+  <div class="card">
+    <h2>Table II (Reproduced): Diversified Heterogeneous Laptop Fleet Configuration</h2>
+    <table>
+      <tr><th>Teammate Laptop</th><th>Category</th><th>Hardware Device</th><th>Threads / CUs</th><th>Measured Throughput</th><th>OS Platform</th></tr>
+      <tr><td><b>Madiyar</b></td><td>CPU</td><td>x86_64</td><td>6</td><td><b>11.99 MH/s</b></td><td>Linux-6.18.33.2-microsoft-standard-</td></tr>
+
+    </table>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Fig. 2 (Reproduced): Weak Scaling &amp; Overdecomposition (ODF = 1, 4, 16, 64)</h3>
+      <p style="font-size:13px;color:#475569;">Lower time is better. ODF &gt; 1 overlaps TCP communication latency with chunk execution.</p>
+      <svg width="100%" viewBox="0 0 560 245">
+        <line x1="50" y1="200" x2="530" y2="200" stroke="#333" stroke-width="1.5"/>
+        <line x1="50" y1="25" x2="50" y2="200" stroke="#333" stroke-width="1.5"/>
+        <rect x="70" y="108.5" width="26" height="91.5" fill="#5b84c4" stroke="#222"/><text x="83" y="104.5" font-size="9" text-anchor="middle">166</text><rect x="102" y="121.5" width="26" height="78.5" fill="#52a868" stroke="#222"/><text x="115" y="117.5" font-size="9" text-anchor="middle">143</text><rect x="134" y="69.5" width="26" height="130.5" fill="#d97a41" stroke="#222"/><text x="147" y="65.5" font-size="9" text-anchor="middle">237</text><rect x="166" y="52.2" width="26" height="147.8" fill="#c94a4a" stroke="#222"/><text x="179" y="48.2" font-size="9" text-anchor="middle">269</text><text x="130" y="220" font-size="12" font-weight="bold" text-anchor="middle">Madiyar</text>
+        <rect x="340" y="15" width="12" height="12" fill="#5b84c4"/><text x="356" y="25" font-size="11">ODF = 1</text>
+        <rect x="415" y="15" width="12" height="12" fill="#52a868"/><text x="431" y="25" font-size="11">ODF = 4</text>
+        <rect x="340" y="33" width="12" height="12" fill="#d97a41"/><text x="356" y="43" font-size="11">ODF = 16</text>
+        <rect x="415" y="33" width="12" height="12" fill="#c94a4a"/><text x="431" y="43" font-size="11">ODF = 64</text>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h3>Fig. 7 (Reproduced): Interruption Overhead Breakdown (Modes A, B, C)</h3>
+      <p style="font-size:13px;color:#475569;">Mode A (Filesystem disk I/O) vs Mode B (In-Memory) vs Mode C (In-Memory + Rebalance).</p>
+      <svg width="100%" viewBox="0 0 560 245">
+        <line x1="50" y1="200" x2="530" y2="200" stroke="#333" stroke-width="1.5"/>
+        <line x1="50" y1="25" x2="50" y2="200" stroke="#333" stroke-width="1.5"/>
+        <rect x="95" y="197.4" width="55" height="2.6" fill="#5b84c4" stroke="#222"/><rect x="95" y="176.6" width="55" height="20.8" fill="#52a868" stroke="#222"/><rect x="95" y="62.1" width="55" height="114.5" fill="#c94a4a" stroke="#222"/><rect x="95" y="55.9" width="55" height="6.2" fill="#d97a41" stroke="#222"/><text x="122" y="49.9" font-size="11" font-weight="bold" text-anchor="middle">95.2 ms</text><text x="122" y="220" font-size="11" font-weight="bold" text-anchor="middle">A: Filesystem</text><rect x="260" y="197.3" width="55" height="2.7" fill="#5b84c4" stroke="#222"/><rect x="260" y="180.9" width="55" height="16.4" fill="#52a868" stroke="#222"/><rect x="260" y="133.3" width="55" height="47.6" fill="#c94a4a" stroke="#222"/><rect x="260" y="132.8" width="55" height="0.6" fill="#d97a41" stroke="#222"/><text x="287" y="126.8" font-size="11" font-weight="bold" text-anchor="middle">44.4 ms</text><text x="287" y="220" font-size="11" font-weight="bold" text-anchor="middle">B: In-Memory (No Reb.)</text><rect x="425" y="197.1" width="55" height="2.9" fill="#5b84c4" stroke="#222"/><rect x="425" y="188.8" width="55" height="8.3" fill="#52a868" stroke="#222"/><rect x="425" y="167.4" width="55" height="21.4" fill="#c94a4a" stroke="#222"/><rect x="425" y="166.7" width="55" height="0.7" fill="#d97a41" stroke="#222"/><text x="452" y="160.7" font-size="11" font-weight="bold" text-anchor="middle">22.0 ms</text><text x="452" y="220" font-size="11" font-weight="bold" text-anchor="middle">C: In-Memory (Rebalance)</text>
+        <rect x="310" y="15" width="12" height="12" fill="#5b84c4"/><text x="326" y="25" font-size="11">Checkpoint</text>
+        <rect x="410" y="15" width="12" height="12" fill="#52a868"/><text x="426" y="25" font-size="11">Load Balance</text>
+        <rect x="310" y="33" width="12" height="12" fill="#c94a4a"/><text x="326" y="43" font-size="11">Restart</text>
+        <rect x="410" y="33" width="12" height="12" fill="#d97a41"/><text x="426" y="43" font-size="11">Restore</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
