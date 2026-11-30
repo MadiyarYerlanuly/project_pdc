@@ -1,4 +1,4 @@
-# 📊 Paper [4] Adaptive Runtime Benchmark Suite (`benchmark/paper4-adaptive-runtime`)
+# Paper [4] Adaptive Runtime Benchmark Suite (`benchmark/paper4-adaptive-runtime`)
 
 This benchmark collects multi-laptop experimental data to reproduce the tables and figures from **Reference [4]** (*Aditya Bhosale, Advait Tahilyani, Laxmikant Kale, Sara Kokkila-Schumacher, "Towards an Adaptive Runtime System for Cloud-Native HPC", UIUC & IBM Research, March 2026, arXiv:2603.14630*):
 
@@ -15,7 +15,7 @@ This benchmark collects multi-laptop experimental data to reproduce the tables a
 
 ---
 
-## 🚀 How Every Teammate Should Run It (Same Setup as `local_benchmark`)
+## How Every Teammate Should Run It (Same Setup as `local_benchmark`)
 
 From Terminal on **macOS** or the **Ubuntu shell in WSL on Windows**:
 
@@ -38,7 +38,7 @@ Wait for:
 
 ---
 
-## 📈 Generate the Paper [4] Figures (`Fig. 2`, `Fig. 3`, `Fig. 7`, `Fig. 8`, `Table II`)
+## Generate the Paper [4] Figures (`Fig. 2`, `Fig. 3`, `Fig. 7`, `Fig. 8`, `Table II`)
 
 At any time, generate the visual HTML/SVG charts from `shared_results_paper4.csv`:
 ```sh
