@@ -451,7 +451,7 @@ class Worker:
             self.apply_config(r.get("config") or {})
             cmd = r.get("command")
             if cmd == "die":
-                log("💥 Fault injected by Master: going silent (simulated crash)")
+                log("Fault injected by Master: going silent (simulated crash)")
                 self.frozen = True
                 self.abort_chunk()
             elif cmd == "abort":
@@ -508,7 +508,7 @@ class Worker:
                 body["index"] = idx
                 pw = index_to_password(idx, job["length"])
                 ok = hashlib.sha256(pw.encode()).hexdigest() == job["targetHash"]
-                log("🔑 FOUND '%s' at index %s (verified: %s)" % (pw, format(idx, ","), ok))
+                log("FOUND '%s' at index %s (verified: %s)" % (pw, format(idx, ","), ok))
             else:
                 log("Chunk #%d done · %.1f MH/s" % (ch["id"], done / max(dt, 1e-6) / 1e6))
             for _ in range(5):

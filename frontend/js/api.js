@@ -115,14 +115,7 @@ window.MS = window.MS || {};
     getState() { return this._req("GET", "/api/state"); }
 
     async hashFile(file) {
-      const fd = new FormData();
-      fd.append("file", file);
-      try {
-        const r = await this._req("POST", "/api/job/target-file", fd, true);
-        return r.hash;
-      } catch (e) {
-        return MS.sha256File(file); // backend lacks the endpoint → hash locally
-      }
+      return MS.sha256File(file);
     }
 
     async makeTestTarget(password) {

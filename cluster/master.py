@@ -267,7 +267,7 @@ class Cluster:
             n = self._node(nid)
             if n["alive"]:
                 n["alive"] = False
-                self._log("error", "💥 Fault injected: %s (%s) process killed" % (n["name"], ROLE[n["role"]]), "fault")
+                self._log("error", "Fault injected: %s (%s) process terminated" % (n["name"], ROLE[n["role"]]), "fault")
             return self.state()
 
     def kill_master(self):
@@ -387,7 +387,7 @@ class Cluster:
                                    "elapsedMs": self.elapsed * 1000, "hashesComputed": sum(x["hashesDone"] for x in self.nodes)}
                     for x in self.nodes:
                         x["mhs"] = 0.0
-                    self._log("ok", "🔑 Password recovered by %s: \"%s\" at index %s (chunk #%d) in %s" % (n["name"], pw, format(idx, ","), c["id"], fmt_dur(self.elapsed)), "found")
+                    self._log("ok", "Password recovered by %s: \"%s\" at index %s (chunk #%d) in %s" % (n["name"], pw, format(idx, ","), c["id"], fmt_dur(self.elapsed)), "found")
                     return {"ok": True}
                 self._log("warn", "%s reported a match that failed verification — ignored" % n["name"], "job")
             if c["status"] == IN_FLIGHT and c["nodeId"] == n["id"]:
@@ -430,7 +430,7 @@ class Cluster:
         shadow["role"] = "master"
         self._recover(shadow)  # the new Master stops hashing; its chunk goes back to the queue
         done = sum(1 for c in self.chunks if c["status"] == COMPLETED)
-        self._log("ok", "👑 Shadow Master %s promoted to Master — replicated queue state restored (%d/%d chunks done)" % (shadow["name"], done, len(self.chunks)), "failover")
+        self._log("ok", "Shadow Master %s promoted to Master — replicated queue state restored (%d/%d chunks done)" % (shadow["name"], done, len(self.chunks)), "failover")
         if self.status == "halted":
             self.status = "running"
 

@@ -3,276 +3,493 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mini-Spark · Cluster Control Center</title>
-  <meta name="description" content="Fault-tolerant distributed SHA-256 recovery engine — live cluster control center.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300B8A9'/%3E%3Cstop offset='1' stop-color='%235B5BF0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M17.5 5 9 18h6l-1.5 9L23 14h-6z' fill='white'/%3E%3C/svg%3E">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      document.querySelector('meta[name="color-scheme"]').content = saved || "light";
+    } catch (_) {}
+  </script>
+  <title>Mini-Spark — Distributed Forensic Engine</title>
+  <meta name="description" content="Resilient distributed SHA-256 password recovery cluster control center.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F172A'/%3E%3Cpath d='M17.5 6 9.5 17.5h5.8L14 26l8.5-11.5h-5.8z' fill='%23FFFFFF'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span><span class="b4"></span></div>
-
-  <header class="topbar glass">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00B8A9"/><stop offset="1" stop-color="#5B5BF0"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M17.5 5 9 18h6l-1.5 9L23 14h-6z" fill="#fff"/></svg>
+  <div class="layout">
+    <!-- ================================================= SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13.5 3.5L6.5 13.8h5.2L10.5 20.5l7-10.3h-5.2l1.2-6.7z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Mini-Spark</span>
+          <span class="brand-caption">Forensic Engine</span>
+        </div>
       </div>
-      <div>
-        <div class="brand-name">Mini-Spark</div>
-        <div class="brand-sub">Cluster Control Center</div>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <button type="button" class="nav-link" data-view="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+          <span>Cluster Overview</span>
+        </button>
+        <button type="button" class="nav-link" data-view="analytics">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7.5 16v-5M12 16V7M16.5 16v-8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Scaling Benchmarks</span>
+        </button>
+        <button type="button" class="nav-link" data-view="activity">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3.5l2.2-4.5 4.2 9 2.4-4.5H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Event &amp; Recovery Log</span>
+          <span class="count-pill" id="recBadge" hidden>0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="cli-card">
+          <div class="cli-header">
+            <span class="cli-label">Connect Worker Node</span>
+            <button type="button" class="btn-tertiary sm" id="copyCmdBtn">Copy</button>
+          </div>
+          <code class="mono cli-code" id="workerCmdText">python cluster/worker.py --master localhost:8000</code>
+        </div>
+
+        <button type="button" class="conn-trigger" id="openSettingsBtn">
+          <span class="status-dot" id="connDot" aria-hidden="true"></span>
+          <span class="conn-copy">
+            <strong id="connLabel">Connecting…</strong>
+            <small id="connSub">Cluster settings</small>
+          </span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
-    </div>
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-view="control" role="tab">Control Center</button>
-      <button class="tab" data-view="nodes" role="tab">Nodes</button>
-      <button class="tab" data-view="bench" role="tab">Benchmarks</button>
-    </nav>
-    <div class="top-right">
-      <span id="jobPill" class="pill">Idle</span>
-      <button id="connPill" class="pill conn" title="Backend settings"><i class="dot"></i><span>Connecting…</span></button>
-    </div>
-  </header>
+    </aside>
 
-  <main>
-    <!-- ================================================= CONTROL CENTER -->
-    <section id="view-control" class="view active">
-      <div class="grid">
-        <!-- Job configuration -->
-        <article class="card glass job-card">
-          <header class="card-h"><h2>Job</h2><span class="hint">Target &amp; keyspace</span></header>
+    <!-- ================================================= MAIN WORKSPACE -->
+    <div class="main-area">
+      <header class="page-header">
+        <div class="page-heading">
+          <h1 id="pageTitle">Distributed Cluster</h1>
+          <p id="heroSubline">Base-36 SHA-256 keyspace partitioning · 500 ms heartbeat checkpoints</p>
+        </div>
 
-          <div class="seg" id="targetSeg">
-            <button class="active" data-t="hash">Hash</button>
-            <button data-t="file">File</button>
-            <button data-t="test">Test password</button>
+        <div class="header-meta">
+          <div class="coord-pill" id="masterBadge">
+            <span class="status-dot online" id="masterDot" aria-hidden="true"></span>
+            <span id="masterNameLabel">Coordinator</span>
+            <span class="coord-sep" aria-hidden="true">·</span>
+            <span class="mono" id="masterHostLabel">localhost:8000</span>
           </div>
+        </div>
+      </header>
 
-          <div class="tpanel active" data-t="hash">
-            <label class="fld">
-              <span>Target SHA-256</span>
-              <textarea id="hashInput" rows="2" spellcheck="false" placeholder="64 hex characters, e.g. 5e8848…"></textarea>
-            </label>
-          </div>
-          <div class="tpanel" data-t="file">
-            <label class="drop" id="dropZone">
-              <input type="file" id="fileInput" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <b id="dropTitle">Drop a file or archive</b>
-              <small id="dropSub">Its SHA-256 becomes the target</small>
-            </label>
-          </div>
-          <div class="tpanel" data-t="test">
-            <label class="fld">
-              <span>Plain password (a–z, 0–9) — for rehearsals</span>
-              <div class="row">
-                <input id="testPw" maxlength="10" spellcheck="false" autocomplete="off" placeholder="e.g. pdc2026">
-                <button class="btn ghost sm" id="randPw" title="Random password">🎲</button>
+      <!-- =============================================== VIEW 1: OVERVIEW -->
+      <main id="view-overview" class="view-stack">
+        <div class="grid-overview">
+          <!-- Left Column: Focal Job Configuration + Hero Throughput -->
+          <div class="col-stack">
+            <!-- Primary Focal Card: Job Configuration Form -->
+            <section class="surface-card" aria-labelledby="jobHeading">
+              <div class="card-header">
+                <div class="card-heading-group">
+                  <h2 id="jobHeading">Recovery Job</h2>
+                  <p>Configure target SHA-256 digest and search space</p>
+                </div>
+                <div class="seg-tabs" role="tablist" aria-label="Target input type">
+                  <button type="button" role="tab" id="tab-test" aria-selected="true" data-tmode="test">Password</button>
+                  <button type="button" role="tab" id="tab-hash" aria-selected="false" data-tmode="hash">SHA-256 / File</button>
+                </div>
               </div>
-            </label>
-          </div>
-          <div class="hash-preview mono" id="hashPreview">No target yet</div>
 
-          <div class="two">
-            <label class="fld">
-              <span>Password length <b id="lenVal">7</b></span>
-              <input type="range" id="lenInput" min="1" max="10" value="7">
-            </label>
-            <label class="fld">
-              <span>Chunk size</span>
-              <select id="chunkInput">
-                <option value="1000000">1 M</option>
-                <option value="10000000">10 M</option>
-                <option value="50000000">50 M</option>
-                <option value="100000000">100 M</option>
-                <option value="250000000">250 M</option>
-                <option value="500000000" selected>500 M</option>
-                <option value="1000000000">1 B</option>
-                <option value="5000000000">5 B</option>
-              </select>
-            </label>
+              <form id="jobForm" action="/api/job" method="POST" novalidate>
+                <div role="tabpanel" id="panel-test" aria-labelledby="tab-test">
+                  <div class="field-group">
+                    <div class="label-row">
+                      <label for="testPw">Test Password (a–z, 0–9)</label>
+                      <button type="button" class="btn-tertiary sm" id="randPwBtn">Generate random</button>
+                    </div>
+                    <input
+                      id="testPw"
+                      name="testPassword"
+                      type="text"
+                      maxlength="10"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      autocomplete="off"
+                      aria-describedby="digestHelp"
+                      placeholder="e.g. pdc2026">
+                  </div>
+                </div>
+
+                <div role="tabpanel" id="panel-hash" aria-labelledby="tab-hash" hidden="until-found">
+                  <div class="field-group" id="dropZone">
+                    <div class="label-row">
+                      <label for="hashInput">Target SHA-256 Hash</label>
+                      <label class="btn-tertiary sm file-label" for="fileInput">Hash local file…</label>
+                      <input id="fileInput" name="targetFile" type="file" hidden>
+                    </div>
+                    <input
+                      id="hashInput"
+                      name="targetHash"
+                      type="text"
+                      maxlength="64"
+                      class="mono"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      autocomplete="off"
+                      aria-describedby="hashError digestHelp"
+                      placeholder="64 hexadecimal characters (0–9, a–f)">
+                    <p class="field-error" id="hashError" role="alert" hidden></p>
+                  </div>
+                </div>
+
+                <p class="field-hint mono" id="digestHelp">No target digest selected</p>
+
+                <div class="field-grid-2">
+                  <div class="field-group">
+                    <div class="label-row">
+                      <label for="lenInput">Password Length</label>
+                      <span class="label-val mono">L = <strong id="lenVal">6</strong></span>
+                    </div>
+                    <input type="range" id="lenInput" name="length" min="1" max="10" value="6">
+                    <span class="field-sub mono">36<sup id="ksL">6</sup> = <span id="ksSize">—</span> candidates</span>
+                  </div>
+
+                  <div class="field-group">
+                    <div class="label-row">
+                      <label for="chunkInput">Chunk Size</label>
+                      <span class="label-val mono" id="ksChunksLabel">—</span>
+                    </div>
+                    <select id="chunkInput" name="chunkSize">
+                      <option value="1000000">1M / chunk</option>
+                      <option value="10000000">10M / chunk</option>
+                      <option value="50000000" selected>50M / chunk</option>
+                      <option value="100000000">100M / chunk</option>
+                      <option value="250000000">250M / chunk</option>
+                      <option value="500000000">500M / chunk</option>
+                      <option value="1000000000">1B / chunk</option>
+                      <option value="5000000000">5B / chunk</option>
+                    </select>
+                    <span class="field-sub mono" id="ksEta">Estimated time: —</span>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary" id="startBtn">
+                    <span id="startBtnText">Start Recovery</span>
+                  </button>
+                  <button type="button" class="btn-secondary" id="pauseBtn" disabled>Pause</button>
+                  <button type="button" class="btn-tertiary" id="resetBtn" disabled>Reset</button>
+                </div>
+              </form>
+            </section>
           </div>
 
-          <div class="ks">
-            <div><small>Keyspace 36<sup id="ksL">7</sup></small><b class="mono" id="ksSize">—</b></div>
-            <div><small>Chunks</small><b class="mono" id="ksChunks">—</b></div>
-            <div><small>ETA @ cluster</small><b class="mono" id="ksEta">—</b></div>
-          </div>
-
-          <div class="hyps">
-            <div class="hyp" id="hyp1"><b>H1</b><div><span>Hardware-agnostic acceleration</span><small>—</small></div></div>
-            <div class="hyp" id="hyp2"><b>H2</b><div><span>Fault tolerance</span><small>—</small></div></div>
-            <div class="hyp" id="hyp3"><b>H3</b><div><span>Dynamic load balancing</span><small>—</small></div></div>
-          </div>
-
-          <div class="actions">
-            <button class="btn primary" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg><span>Start</span></button>
-            <button class="btn" id="pauseBtn"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor"/></svg><span>Pause</span></button>
-            <button class="btn ghost" id="resetBtn" title="Reset job"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          </div>
-        </article>
-
-        <!-- KPIs -->
-        <div class="kpis">
-          <article class="card glass kpi kpi-hero">
-            <small>Cluster throughput</small>
-            <div class="big mono"><span id="kThr">0</span><em id="kThrU">MH/s</em></div>
-            <div class="spark-wrap" id="kSpark"></div>
-          </article>
-          <article class="card glass kpi">
-            <small>Keyspace scanned</small>
-            <div class="mid mono" id="kScan">0.00%</div>
-            <div class="bar"><i id="kScanBar"></i></div>
-            <span class="foot mono" id="kScanAbs">0 / 0</span>
-          </article>
-          <article class="card glass kpi">
-            <small>Chunks</small>
-            <div class="mid mono"><span id="kDone">0</span><em> / <span id="kTotal">0</span></em></div>
-            <div class="chips">
-              <span class="chip c-pend"><i></i><b id="kPend">0</b> pending</span>
-              <span class="chip c-fly"><i></i><b id="kFly">0</b> in-flight</span>
-              <span class="chip c-rec"><i></i><b id="kRec">0</b> recovering</span>
+          <!-- Center Column: Focal Telemetry & Keyspace Progress -->
+          <section class="surface-card metric-focus-card" aria-labelledby="progressHeading">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2 id="progressHeading">Live Progress</h2>
+                <p id="kClockMeta">Elapsed 00:00.00 · ETA —</p>
+              </div>
+              <span class="status-badge neutral" id="jobStatusPill">Standby</span>
             </div>
+
+            <div class="progress-body">
+              <div class="focal-kpi">
+                <span class="kpi-eyebrow">Cluster Throughput</span>
+                <div class="kpi-display mono">
+                  <span id="kThr">0.0</span>
+                  <small id="kThrU">MH/s</small>
+                </div>
+                <div class="kpi-subrow">
+                  <span class="status-badge neutral" id="kEffBadge">Load balance: —</span>
+                </div>
+              </div>
+
+              <div class="keyspace-summary">
+                <div class="donut-box" id="donutChart"></div>
+                <div class="queue-metrics">
+                  <div class="q-stat">
+                    <span class="q-label"><i class="s-dot done" aria-hidden="true"></i>Scanned</span>
+                    <strong class="mono" id="kScanPct">0.0%</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-label"><i class="s-dot done" aria-hidden="true" style="opacity:0.55"></i>Completed</span>
+                    <strong class="mono" id="kDoneRatio">0 / 0</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-label"><i class="s-dot fly" aria-hidden="true"></i>In-Flight</span>
+                    <strong class="mono" id="qFly">0</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-label"><i class="s-dot pend" aria-hidden="true"></i>Queued</span>
+                    <strong class="mono" id="qPend">0</strong>
+                  </div>
+                  <div class="q-stat">
+                    <span class="q-label"><i class="s-dot rec" aria-hidden="true"></i>Recovering</span>
+                    <strong class="mono" id="qRec">0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hyp-summary" aria-label="Architecture guarantees">
+              <div class="hyp-item">
+                <span class="hyp-tag">H1 Compute</span>
+                <strong id="hyp1Text">Standby</strong>
+              </div>
+              <div class="hyp-item">
+                <span class="hyp-tag">H2 Resilience</span>
+                <strong id="hyp2Text">500 ms Heartbeat</strong>
+              </div>
+              <div class="hyp-item">
+                <span class="hyp-tag">H3 Balance</span>
+                <strong id="hyp3Text">&gt; 90% Target</strong>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Column: Connected Compute Nodes (Clean 2x2 Sub-Cards) -->
+          <section class="surface-card fleet-section" aria-labelledby="nodesHeading">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2 id="nodesHeading">Connected Nodes</h2>
+                <p id="fleetSummary">0 active workers</p>
+              </div>
+              <button type="button" class="btn-secondary sm" id="killMasterBtn" title="Simulate primary coordinator failure to verify Shadow Master promotion">
+                Test Master Failover
+              </button>
+            </div>
+
+            <div class="coord-bar" id="coordStrip"></div>
+            <div class="alert-banner" id="latestRecoveryBanner" role="status" hidden></div>
+
+            <div class="node-grid" id="fleetGrid"></div>
+          </section>
+        <!-- Bottom Row: Connected Nodes + Throughput Telemetry side-by-side in 12-col grid -->
+          <section class="surface-card telemetry-section" aria-labelledby="telemetryHeading">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2 id="telemetryHeading">Throughput Telemetry</h2>
+                <p>Aggregate hashing rate sampled every 500 ms</p>
+              </div>
+              <div class="seg-tabs" role="tablist" aria-label="Telemetry visualization">
+                <button type="button" role="tab" id="ctab-thr" aria-selected="true" data-cmode="thr">Curve</button>
+                <button type="button" role="tab" id="ctab-share" aria-selected="false" data-cmode="share">Distribution</button>
+              </div>
+            </div>
+
+            <div role="tabpanel" id="cpanel-thr" aria-labelledby="ctab-thr">
+              <div class="chart-container" id="liveSplineWrap"></div>
+            </div>
+            <div role="tabpanel" id="cpanel-share" aria-labelledby="ctab-share" hidden="until-found">
+              <div class="share-grid" id="nodeShareWrap"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- =============================================== VIEW 2: BENCHMARKS -->
+      <section id="view-analytics" class="view-stack" hidden aria-label="Scaling benchmarks">
+        <div class="kpi-row-3">
+          <article class="surface-card kpi-summary-card">
+            <span class="kpi-eyebrow">OpenCL GPU Offload (H1)</span>
+            <strong class="kpi-large mono" id="hlGpu">85.1×</strong>
+            <p>197.48 MH/s vs 2.38 MH/s Serial · ~2% host CPU usage</p>
           </article>
-          <article class="card glass kpi">
-            <small>Load-balance efficiency</small>
-            <div class="mid mono" id="kEff">—</div>
-            <span class="foot">H3 target &gt; 90%</span>
+          <article class="surface-card kpi-summary-card">
+            <span class="kpi-eyebrow">4-Node Weak Scaling (H3)</span>
+            <strong class="kpi-large mono" id="hlWeak">94.88%</strong>
+            <p>1M hashes per node · exceeds 90% cluster efficiency target</p>
           </article>
-          <article class="card glass kpi">
-            <small>Elapsed</small>
-            <div class="mid mono" id="kTime">00:00.00</div>
-            <span class="foot mono" id="kEta">ETA —</span>
+          <article class="surface-card kpi-summary-card">
+            <span class="kpi-eyebrow">Heterogeneous Load Balance</span>
+            <strong class="kpi-large mono" id="hlLb">96.06%</strong>
+            <p>Pull-based TaskChunk scheduling across asymmetric hardware</p>
           </article>
         </div>
 
-        <!-- Topology -->
-        <article class="card glass topo-card">
-          <header class="card-h"><h2>Cluster</h2><span class="hint" id="topoHint">Heartbeats every 500 ms</span></header>
-          <div class="topo" id="topo"></div>
-        </article>
+        <div class="grid-benchmarks">
+          <article class="surface-card span-full">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2>Execution Backends Comparison</h2>
+                <p id="benchMachine">Logarithmic throughput scale (MH/s)</p>
+              </div>
+            </div>
+            <div id="chartBackends"></div>
+          </article>
 
-        <!-- Keyspace strip -->
-        <article class="card glass strip-card">
-          <header class="card-h">
-            <h2>Keyspace</h2>
-            <span class="hint mono" id="stripHint">[0, 36^L)</span>
-          </header>
-          <div class="strip" id="strip"></div>
-          <div class="legend" id="legend"></div>
-        </article>
+          <article class="surface-card">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2>Strong Scaling</h2>
+                <p>Fixed 2M candidates across 1–8 OpenMP CPU threads</p>
+              </div>
+            </div>
+            <div id="chartStrong"></div>
+          </article>
 
-        <!-- Node table -->
-        <article class="card glass nodes-card">
-          <header class="card-h"><h2>Live nodes</h2><span class="hint" id="nodesHint"></span></header>
-          <div class="ntable" id="ntable"></div>
-        </article>
+          <article class="surface-card">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2>Weak Scaling</h2>
+                <p>1M candidates per worker node across 1–4 nodes</p>
+              </div>
+            </div>
+            <div id="chartWeak"></div>
+          </article>
 
-        <!-- Fault tolerance -->
-        <article class="card glass fault-card">
-          <header class="card-h"><h2>Fault tolerance</h2><span class="hint">H2 · live demo</span></header>
-          <div class="fault-actions">
-            <label class="fld"><span>Worker</span>
-              <select id="killSel"></select>
-            </label>
-            <button class="btn danger" id="killBtn">Kill worker</button>
-            <button class="btn danger ghost" id="killMasterBtn">Kill Master</button>
-          </div>
-          <div class="recov" id="recov"><p class="empty">No recoveries yet. Kill a node mid-run to watch its chunk roll back to the last checkpoint and move to a healthy laptop.</p></div>
-        </article>
-
-        <!-- Event log -->
-        <article class="card glass log-card">
-          <header class="card-h"><h2>Event log</h2><span class="hint">Master view</span></header>
-          <ol class="log mono" id="log"></ol>
-        </article>
-      </div>
-    </section>
-
-    <!-- ================================================= NODES -->
-    <section id="view-nodes" class="view">
-      <div class="view-h">
-        <div>
-          <h1>Nodes</h1>
-          <p>Up to 5 laptops. Pick each one's role and whether it hashes on the GPU (OpenCL) or CPU (OpenMP + SIMD with Anti-Choke).</p>
+          <article class="surface-card span-full">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2>Experimental Measurements</h2>
+                <p>Source dataset: src_w10/results_w10_scaling.csv</p>
+              </div>
+            </div>
+            <div class="data-table-wrap" id="benchTable"></div>
+          </article>
         </div>
-        <button class="btn primary" id="addNodeBtn">+ Add laptop</button>
-      </div>
-      <div class="ncards" id="ncards"></div>
-    </section>
+      </section>
 
-    <!-- ================================================= BENCHMARKS -->
-    <section id="view-bench" class="view">
-      <div class="view-h">
-        <div>
-          <h1>Benchmarks</h1>
-          <p id="benchMachine">Measured W10 baseline</p>
+      <!-- =============================================== VIEW 3: EVENT LOG -->
+      <section id="view-activity" class="view-stack" hidden aria-label="Event and recovery log">
+        <div class="grid-activity">
+          <article class="surface-card">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2>Checkpoint &amp; Failover History</h2>
+                <p>Interrupted chunks restored from last 500 ms heartbeat</p>
+              </div>
+              <span class="status-badge neutral mono" id="recCountLabel">0 events</span>
+            </div>
+            <div class="recovery-stack" id="recovList"></div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-header">
+              <div class="card-heading-group">
+                <h2>Coordinator Event Stream</h2>
+                <p>Chronological cluster telemetry (latest 80 records)</p>
+              </div>
+            </div>
+            <ol class="log-list mono" id="eventLog"></ol>
+          </article>
         </div>
-      </div>
-      <div class="hl">
-        <article class="card glass hl-i"><b class="mono" id="hlGpu">85.1×</b><small>GPU speedup vs serial · CPU load ~2% (H1)</small></article>
-        <article class="card glass hl-i"><b class="mono" id="hlWeak">94.88%</b><small>Weak-scaling efficiency on 4 nodes (H3 &gt; 90%)</small></article>
-        <article class="card glass hl-i"><b class="mono" id="hlLb">96.06%</b><small>Load balance across 4 different laptops</small></article>
-      </div>
-      <div class="bgrid">
-        <article class="card glass b-wide">
-          <header class="card-h"><h2>Serial vs OpenMP SIMD vs OpenCL GPU</h2><span class="hint">MH/s, log scale</span></header>
-          <div id="chartBackends"></div>
-        </article>
-        <article class="card glass">
-          <header class="card-h"><h2>Strong scaling</h2><span class="hint">2M hashes, CPU threads</span></header>
-          <div id="chartStrong"></div>
-          <div class="ckey"><span class="k-teal">Measured speedup</span><span class="k-ideal">Ideal (linear)</span></div>
-        </article>
-        <article class="card glass">
-          <header class="card-h"><h2>Weak scaling</h2><span class="hint">1M hashes per node</span></header>
-          <div id="chartWeak"></div>
-          <div class="ckey"><span class="k-indigo">Efficiency</span><span class="k-ref">H3 target 90%</span></div>
-        </article>
-        <article class="card glass b-wide">
-          <header class="card-h"><h2>Raw results</h2><span class="hint">src_w10/results_w10_scaling.csv</span></header>
-          <div class="tbl-wrap" id="benchTable"></div>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <!-- Result overlay -->
-  <div class="overlay" id="result" hidden>
-    <div class="result glass">
-      <div class="r-badge">🔑 Password recovered</div>
-      <div class="r-pw mono" id="rPw">--------</div>
-      <div class="r-grid">
-        <div><small>Keyspace index</small><b class="mono" id="rIdx">—</b></div>
-        <div><small>Found by</small><b id="rNode">—</b></div>
-        <div><small>Total time</small><b class="mono" id="rTime">—</b></div>
-        <div><small>Hashes computed</small><b class="mono" id="rHashes">—</b></div>
-      </div>
-      <div class="r-hash mono" id="rHash"></div>
-      <div class="actions center">
-        <button class="btn" id="rClose">Back to dashboard</button>
-        <button class="btn primary" id="rReset">New run</button>
-      </div>
+      </section>
     </div>
   </div>
 
-  <!-- Settings -->
-  <div class="overlay" id="settings" hidden>
-    <form class="dialog glass" id="settingsForm">
-      <h2>Backend</h2>
-      <p class="muted">The web app runs on the Master laptop's local port. Other laptops open <span class="mono">http://&lt;master-ip&gt;:8000</span>.</p>
-      <div class="seg" id="modeSeg">
-        <button type="button" data-m="auto">Auto</button>
-        <button type="button" data-m="live">Live</button>
-        <button type="button" data-m="demo">Demo simulator</button>
+  <!-- ================================================= MODAL: RECOVERED PASSWORD -->
+  <dialog id="resultDialog" class="modal-dialog" closedby="any" aria-labelledby="resultTitle">
+    <div class="modal-top">
+      <span class="status-badge success">Match Verified</span>
+      <h1 id="resultTitle">Password Recovered</h1>
+    </div>
+
+    <div class="result-password mono" id="rPw">--------</div>
+
+    <div class="result-meta-grid">
+      <div class="meta-cell">
+        <span>Base-36 Index</span>
+        <strong class="mono" id="rIdx">—</strong>
       </div>
-      <label class="fld"><span>Master backend URL</span><input id="urlInput" class="mono" placeholder="http://192.168.1.10:8000"></label>
-      <div class="actions end">
-        <button type="button" class="btn ghost" id="setCancel">Cancel</button>
-        <button type="submit" class="btn primary">Save &amp; reconnect</button>
+      <div class="meta-cell">
+        <span>Worker Node</span>
+        <strong id="rNode">—</strong>
+      </div>
+      <div class="meta-cell">
+        <span>Total Time</span>
+        <strong class="mono" id="rTime">—</strong>
+      </div>
+      <div class="meta-cell">
+        <span>Hashes Checked</span>
+        <strong class="mono" id="rHashes">—</strong>
+      </div>
+    </div>
+
+    <p class="result-hash mono" id="rHash"></p>
+
+    <form method="dialog" class="modal-footer">
+      <button type="submit" value="close" class="btn-secondary" autofocus>Close</button>
+      <button type="submit" value="reset" class="btn-primary">Start New Job</button>
+    </form>
+  </dialog>
+
+  <!-- ================================================= MODAL: CONNECTION & APPEARANCE -->
+  <dialog id="settingsDialog" class="modal-dialog" closedby="any" aria-labelledby="settingsTitle">
+    <form id="settingsForm" method="dialog">
+      <div class="card-header">
+        <div class="card-heading-group">
+          <h1 id="settingsTitle" class="dialog-h1">Cluster &amp; Appearance</h1>
+          <p>Configure Master server connection and color scheme</p>
+        </div>
+        <button type="submit" value="cancel" class="btn-tertiary sm" aria-label="Close dialog">Close</button>
+      </div>
+
+      <fieldset class="form-fieldset">
+        <legend>Execution Source</legend>
+        <div class="radio-stack">
+          <label class="radio-card">
+            <input type="radio" name="backendMode" value="auto" checked>
+            <span>
+              <strong>Auto-detect</strong>
+              <small>Connect to local Master if running, else launch simulator</small>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="backendMode" value="live">
+            <span>
+              <strong>Live LAN Cluster</strong>
+              <small>Require connection to real Python Master coordinator</small>
+            </span>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="backendMode" value="demo">
+            <span>
+              <strong>Offline Simulator</strong>
+              <small>Simulate 5 heterogeneous laptops directly in browser</small>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="field-group">
+        <label for="urlInput">Master Server URL</label>
+        <input id="urlInput" name="backendUrl" type="url" class="mono" placeholder="http://192.168.1.10:8000">
+      </div>
+
+      <fieldset class="form-fieldset">
+        <legend>Appearance</legend>
+        <div class="radio-row-3">
+          <label class="radio-pill">
+            <input type="radio" name="colorScheme" value="light" checked>
+            <span>Light</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="colorScheme" value="dark">
+            <span>Dark</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="colorScheme" value="light dark">
+            <span>System</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="modal-footer">
+        <button type="submit" value="cancel" class="btn-secondary">Cancel</button>
+        <button type="submit" value="save" class="btn-primary">Apply Changes</button>
       </div>
     </form>
-  </div>
+  </dialog>
 
-  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="toast-region" id="toasts" aria-live="polite"></div>
 
   <script src="js/sha256.js"></script>
   <script src="js/keyspace.js"></script>

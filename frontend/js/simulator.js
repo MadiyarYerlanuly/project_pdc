@@ -258,7 +258,7 @@ window.MS = window.MS || {};
       const n = this._node(id);
       if (!n || !n.alive) return this.getState();
       n.alive = false;
-      this._log("error", `💥 Fault injected: ${n.name} (${MS.roleLabel(n.role)}) process killed`, "fault");
+      this._log("error", `Fault injected: ${n.name} (${MS.roleLabel(n.role)}) process terminated`, "fault");
       return this.getState();
     }
 
@@ -432,7 +432,7 @@ window.MS = window.MS || {};
       }
       shadow.role = "master";
       this._recoverChunkOf(shadow); // new Master stops computing; its chunk goes back to the queue
-      this._log("ok", `👑 Shadow Master ${shadow.name} promoted to Master — replicated queue state restored (${this.chunks.filter((c) => c.status === ST.COMPLETED).length}/${this.chunks.length} chunks done)`, "failover");
+      this._log("ok", `Shadow Master ${shadow.name} promoted to Master — replicated queue state restored (${this.chunks.filter((c) => c.status === ST.COMPLETED).length}/${this.chunks.length} chunks done)`, "failover");
       if (this.status === "halted") this.status = "running";
     }
 
@@ -447,7 +447,7 @@ window.MS = window.MS || {};
         elapsedMs: this.elapsedMs, hashesComputed: this.nodes.reduce((s, x) => s + x.hashesDone, 0),
       };
       for (const x of this.nodes) x.mhs = 0;
-      this._log("ok", `🔑 Password recovered by ${n.name}: "${password}" at index ${MS.fmtInt(idx)} (chunk #${c.id}) in ${MS.fmtDuration(this.elapsedMs)}`, "found");
+      this._log("ok", `Password recovered by ${n.name}: "${password}" at index ${MS.fmtInt(idx)} (chunk #${c.id}) in ${MS.fmtDuration(this.elapsedMs)}`, "found");
     }
 
     _throughput() {
