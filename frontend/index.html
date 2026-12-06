@@ -99,7 +99,7 @@
                 </div>
                 <div class="seg-tabs" role="tablist" aria-label="Target input type">
                   <button type="button" role="tab" id="tab-test" aria-selected="true" data-tmode="test">Password</button>
-                  <button type="button" role="tab" id="tab-hash" aria-selected="false" data-tmode="hash">SHA-256 / File</button>
+                  <button type="button" role="tab" id="tab-hash" aria-selected="false" data-tmode="hash">Hash / Dump</button>
                 </div>
               </div>
 
@@ -127,22 +127,22 @@
                 <div role="tabpanel" id="panel-hash" aria-labelledby="tab-hash" hidden="until-found">
                   <div class="field-group" id="dropZone">
                     <div class="label-row">
-                      <label for="hashInput">Target SHA-256 Hash</label>
-                      <label class="btn-tertiary sm file-label" for="fileInput">Hash local file…</label>
-                      <input id="fileInput" name="targetFile" type="file" hidden>
+                      <label for="hashInput">Target SHA-256 or Forensic Dump</label>
+                      <label class="btn-tertiary sm file-label" for="fileInput">Load .hash dump…</label>
+                      <input id="fileInput" name="targetFile" type="file" accept=".hash,.txt,.sql,.csv,.log,.json" hidden>
                     </div>
                     <input
                       id="hashInput"
                       name="targetHash"
                       type="text"
-                      maxlength="64"
+                      maxlength="128"
                       class="mono"
                       autocorrect="off"
                       autocapitalize="none"
                       spellcheck="false"
                       autocomplete="off"
                       aria-describedby="hashError digestHelp"
-                      placeholder="64 hexadecimal characters (0–9, a–f)">
+                      placeholder="Paste 64-hex SHA-256, user:hash, or drop .hash dump">
                     <p class="field-error" id="hashError" role="alert" hidden></p>
                   </div>
                 </div>

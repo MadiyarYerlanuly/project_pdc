@@ -140,6 +140,34 @@ window.MS = window.MS || {};
     },
   };
 
+  /* Extract 64-hex SHA-256 digest (plus optional subject & L hint) from forensic .hash / SQL / user:hash dumps */
+  MS.parseForensicDump = function (rawText) {
+    const text = String(rawText || "");
+    const lines = text.split(/\r?\n/);
+    let lengthHint = null;
+    const lenMatch = text.match(/\bL\s*=\s*(10|[1-9])\b/i);
+    if (lenMatch) lengthHint = parseInt(lenMatch[1], 10);
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#") || line.startsWith("--") || line.startsWith("//")) continue;
+      const m = line.match(/\b([0-9a-fA-F]{64})\b/);
+      if (m) {
+        const hash = m[1].toLowerCase();
+        let subject = "";
+        const colonIdx = line.indexOf(":");
+        if (colonIdx > 0 && colonIdx < line.indexOf(m[1]) + 1) {
+          subject = line.slice(0, colonIdx).trim();
+        } else {
+          const sqlUser = line.match(/VALUES\s*\([^)]*?'([a-zA-Z0-9_.-]+)'\s*,\s*'[0-9a-fA-F]{64}'/i);
+          if (sqlUser) subject = sqlUser[1];
+        }
+        return { hash, subject, lengthHint };
+      }
+    }
+    return null;
+  };
+
   class LiveBackend {
     constructor(baseUrl) {
       this.mode = "live";
@@ -173,8 +201,13 @@ window.MS = window.MS || {};
 
     getState() { return this._req("GET", "/api/state"); }
 
-    async hashFile(file) {
-      return MS.sha256File(file);
+    async parseDumpFile(file) {
+      const text = await file.text();
+      const parsed = MS.parseForensicDump(text);
+      if (!parsed) {
+        throw new Error("No 64-character SHA-256 digest found in dump file.");
+      }
+      return parsed;
     }
 
     async makeTestTarget(password) {

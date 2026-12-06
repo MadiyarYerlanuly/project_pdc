@@ -273,21 +273,30 @@
     updateTarget();
   });
 
-  /* Validate on blur (if edited), clear on input once resolved */
+  /* Validate on blur (if edited), clear on input once resolved.
+   * Supports raw 64-hex SHA-256 OR pasted user:hash / SQL snippet! */
+  function extractInputHash() {
+    const raw = hashInput.value.trim();
+    if (!raw) return null;
+    if (MS.isHash(raw.toLowerCase())) return { hash: raw.toLowerCase(), subject: "" };
+    return MS.parseForensicDump(raw);
+  }
+
   hashInput.addEventListener("input", () => {
     app.hashDirty = true;
     app.target.fileHash = "";
     app.target.fileName = "";
-    const raw = hashInput.value.trim().toLowerCase();
-    if (!raw || MS.isHash(raw)) clearHashError();
+    app.target.subject = "";
+    const parsed = extractInputHash();
+    if (!hashInput.value.trim() || parsed) clearHashError();
     updateTarget();
   });
 
   hashInput.addEventListener("blur", () => {
     if (!app.hashDirty) return;
-    const raw = hashInput.value.trim().toLowerCase();
-    if (raw && !MS.isHash(raw)) {
-      showHashError("Enter exactly 64 hexadecimal characters (0–9, a–f).");
+    const raw = hashInput.value.trim();
+    if (raw && !extractInputHash()) {
+      showHashError("Paste a valid 64-character SHA-256 digest (or user:hash dump line).");
     }
   });
 
@@ -297,23 +306,30 @@
   dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
     const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) handleFileHash(f);
+    if (f) handleDumpFile(f);
   });
   fileInput.addEventListener("change", () => {
-    if (fileInput.files && fileInput.files[0]) handleFileHash(fileInput.files[0]);
+    if (fileInput.files && fileInput.files[0]) handleDumpFile(fileInput.files[0]);
+    fileInput.value = "";
   });
 
-  async function handleFileHash(file) {
+  async function handleDumpFile(file) {
     try {
-      const h = await app.backend.hashFile(file);
-      app.target.fileHash = h;
+      const parsed = await app.backend.parseDumpFile(file);
+      app.target.fileHash = parsed.hash;
       app.target.fileName = file.name;
-      hashInput.value = h;
+      app.target.subject = parsed.subject || "";
+      hashInput.value = parsed.subject ? `${parsed.subject}:${parsed.hash}` : parsed.hash;
+      if (parsed.lengthHint) {
+        lenInput.value = parsed.lengthHint;
+        enforceValidChunkSize(parsed.lengthHint);
+        syncRangeProgress();
+      }
       clearHashError();
-      toast(`Computed SHA-256 for ${file.name}`);
+      toast(`Loaded SHA-256 target from ${file.name}`);
       updateTarget();
     } catch (e) {
-      toast("Could not hash file: " + e.message, "err");
+      showHashError(e.message);
     }
   }
 
@@ -350,10 +366,15 @@
         label = `Test (${testPw.value.length} chars)`;
       }
     } else {
-      const raw = hashInput.value.trim().toLowerCase();
-      if (MS.isHash(raw)) {
-        hash = raw;
-        label = t.fileName ? `File · ${t.fileName}` : "SHA-256 digest";
+      const parsed = extractInputHash();
+      if (parsed) {
+        hash = parsed.hash;
+        const subj = t.subject || parsed.subject;
+        label = t.fileName
+          ? `Dump · ${t.fileName}${subj ? " (" + subj + ")" : ""}`
+          : subj
+          ? `Dump · ${subj}`
+          : "SHA-256 digest";
       }
     }
 
@@ -361,7 +382,8 @@
     t.label = label;
     const hint = $("digestHelp");
     if (hash) {
-      hint.textContent = `SHA-256: ${hash}`;
+      const subj = t.subject || (t.mode === "hash" && extractInputHash() && extractInputHash().subject) || "";
+      hint.textContent = subj ? `Target (${subj}): ${hash}` : `SHA-256: ${hash}`;
       hint.classList.add("ready");
     } else {
       hint.textContent = "Target SHA-256 digest will appear here";
@@ -393,9 +415,8 @@
   jobForm.addEventListener("submit", (e) => {
     e.preventDefault();
     if (app.target.mode === "hash") {
-      const raw = hashInput.value.trim().toLowerCase();
-      if (!MS.isHash(raw)) {
-        showHashError("Enter a valid 64-character hexadecimal SHA-256 hash before starting.");
+      if (!extractInputHash()) {
+        showHashError("Provide a valid 64-character SHA-256 digest or .hash dump before starting.");
         hashInput.focus();
         return;
       }

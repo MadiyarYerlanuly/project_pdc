@@ -45,7 +45,12 @@ window.MS = window.MS || {};
   class DemoBackend {
     constructor() {
       this.mode = "demo";
-      this.known = new Map(); // demo targets: hash -> password
+      // Pre-seeded with the 3 DFIR sample dumps in samples/ so Simulator Mode can also demo them offline
+      this.known = new Map([
+        ["6b09d8af0532f89a6f1a5556af745c1718e9e405f2136cbb661c257403fc9963", "pdc26"],
+        ["cd80497470fa6d1122ffd8f516b7b8f5e5632583540e9e762203bebc61af600f", "root26"],
+        ["775e13b82b2f69b61a134ea2e7cb8585ab7e81c3b4badf1489bd93500bc2624c", "sec901"],
+      ]);
       this.nextNodeId = 0;
       this.nodes = [];
       [
@@ -138,8 +143,13 @@ window.MS = window.MS || {};
     _computes(n) { return n.role !== "master"; } // rank 0 orchestrates only
 
     /* ------------------------------------------------------------ job API */
-    async hashFile(file) {
-      return MS.sha256File(file);
+    async parseDumpFile(file) {
+      const text = await file.text();
+      const parsed = MS.parseForensicDump(text);
+      if (!parsed) {
+        throw new Error("No 64-character SHA-256 digest found in dump file.");
+      }
+      return parsed;
     }
 
     async makeTestTarget(password) {

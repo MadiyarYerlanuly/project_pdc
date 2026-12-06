@@ -1,0 +1,3 @@
+# Malware Reverse Engineering — Extracted from obfuscated PHP Webshell gatekeeper
+# Decompiled check: if (hash('sha256', $_POST['auth']) === 'cd804974...') (L=6)
+backdoor_key:cd80497470fa6d1122ffd8f516b7b8f5e5632583540e9e762203bebc61af600f
