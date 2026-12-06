@@ -79,6 +79,65 @@ window.MS = window.MS || {};
       { n: 4, hashes: 4e6, time: 0.0908, mhs: 44.07, eff: 94.88 },
     ],
     heterogeneousLoadBalancePct: 96.06,
+
+    /* Measured 5-laptop datasets from benchmark/paper1-fault-tolerance */
+    paper1: {
+      nodes: [1, 2, 4, 5],
+      fig8: {
+        pure: [94.61, 72.31, 51.92, 40.54],
+        full: [49.46, 48.78, 48.12, 47.48],
+        hybrid: [97.85, 93.46, 89.45, 85.76],
+      },
+      fig9: [
+        { label: "Pure Checkpointing", useful: 40.54, rollback: 32.23, restore: 17.63, ckpt: 9.12, log: 0.49 },
+        { label: "Full Replication (2x)", useful: 94.97, rollback: 1.42, restore: 2.56, ckpt: 0.0, log: 1.04 },
+        { label: "Mini-Spark Hybrid", useful: 85.76, rollback: 8.23, restore: 4.12, ckpt: 1.2, log: 0.69 },
+      ],
+      youngDaly: [
+        { laptop: "Atabek", c1: 5.91, tau1: 212.5, c5: 9.57, tau5: 120.9 },
+        { laptop: "Imangali", c1: 7.00, tau1: 231.3, c5: 7.08, tau5: 104.0 },
+        { laptop: "Karzhaubay", c1: 4.16, tau1: 178.2, c5: 4.33, tau5: 81.3 },
+        { laptop: "Madiyar", c1: 5.29, tau1: 200.9, c5: 10.04, tau5: 123.9 },
+        { laptop: "Yerkebulan", c1: 5.14, tau1: 198.2, c5: 5.01, tau5: 87.5 },
+      ],
+    },
+
+    /* Measured 5-laptop datasets from benchmark/paper4-adaptive-runtime */
+    paper4: {
+      lb: { pes: [4, 8, 16], noLb: [549.7, 557.8, 574.1], rateAware: [90.4, 26.2, 26.6] },
+      modes: [
+        { label: "Mode A · Disk", ckpt: 1.63, restore: 0.80, lb: 12.45, restart: 67.01, total: 81.89 },
+        { label: "Mode B · RAM Only", ckpt: 0.44, restore: 0.22, lb: 9.24, restart: 26.89, total: 36.79 },
+        { label: "Mode C · RAM + LB", ckpt: 0.42, restore: 0.19, lb: 4.75, restart: 12.21, total: 17.57 },
+      ],
+      interruptions: { counts: [0, 1, 2, 4], withoutReb: [375.6, 430.0, 484.4, 593.3], withReb: [375.6, 398.0, 420.3, 465.1] },
+      odf: [
+        { laptop: "Atabek", odf1: 634.1, odf4: 533.9, odf16: 472.2, odf64: 438.0 },
+        { laptop: "Imangali", odf1: 146.2, odf4: 113.2, odf16: 91.6, odf64: 78.9 },
+        { laptop: "Karzhaubay", odf1: 95.0, odf4: 71.6, odf16: 56.5, odf64: 47.0 },
+        { laptop: "Madiyar", odf1: 166.3, odf4: 142.6, odf16: 237.2, odf64: 268.6 },
+        { laptop: "Yerkebulan", odf1: 116.7, odf4: 89.1, odf16: 69.8, odf64: 64.7 },
+      ],
+      fleet: [
+        { laptop: "Karzhaubay", type: "OpenCL GPU", device: "Apple M4 GPU (10 CU)", mhs: 281.22, cpuMhs: 28.89 },
+        { laptop: "Atabek", type: "OpenCL GPU", device: "Apple M3 GPU (10 CU)", mhs: 261.24, cpuMhs: 2.90 },
+        { laptop: "Yerkebulan", type: "OpenCL GPU", device: "Apple M3 GPU (10 CU)", mhs: 252.68, cpuMhs: 21.42 },
+        { laptop: "Madiyar", type: "OpenCL GPU", device: "Intel Iris Xe (80 CU)", mhs: 197.48, cpuMhs: 11.99 },
+        { laptop: "Imangali", type: "OpenCL GPU", device: "Apple M2 GPU (8 CU)", mhs: 143.86, cpuMhs: 15.67 },
+      ],
+    },
+
+    /* Measured 5-laptop datasets from paper5_melnikov_proof & benchmark/local-cpu */
+    paper5: {
+      divisions5M: { naive: 25000000, macroPeriod: 385, reductionPct: 99.9985, period: 65536 },
+      laptops: [
+        { laptop: "Madiyar (x86_64)", naiveMops: 146.8, paper5Mops: 421.6, speedup: 2.87 },
+        { laptop: "Yerkebulan (ARM64)", naiveMops: 264.5, paper5Mops: 610.2, speedup: 2.31 },
+        { laptop: "Imangali (ARM64)", naiveMops: 223.1, paper5Mops: 501.2, speedup: 2.25 },
+        { laptop: "Bakdaulet (ARM64)", naiveMops: 316.1, paper5Mops: 627.7, speedup: 1.99 },
+        { laptop: "Atabek (ARM64)", naiveMops: 298.4, paper5Mops: 510.9, speedup: 1.71 },
+      ],
+    },
   };
 
   class LiveBackend {

@@ -163,23 +163,85 @@ window.MS = window.MS || {};
       s += `<text x="${X(v)}" y="${h - 10}" text-anchor="middle" class="axis">${o.xFmt ? o.xFmt(v) : v}</text>`;
     });
     if (o.ref) {
+      const rx = o.refAlign === "start" ? padL + 4 : o.refAlign === "center" ? (padL + w - padR) / 2 : w - padR;
+      const ra = o.refAlign === "start" ? "start" : o.refAlign === "center" ? "middle" : "end";
       s += `<line x1="${padL}" y1="${Y(o.ref.y)}" x2="${w - padR}" y2="${Y(o.ref.y)}" class="ref"/>
-            <text x="${w - padR}" y="${Y(o.ref.y) - 6}" text-anchor="end" class="ref-lbl">${MS.esc(o.ref.label)}</text>`;
+            <text x="${rx}" y="${Y(o.ref.y) - 6}" text-anchor="${ra}" class="ref-lbl">${MS.esc(o.ref.label)}</text>`;
     }
     o.series.forEach((ser) => {
       const pts = ser.values.map((v, i) => [X(o.xs[i]), Y(v)]);
       const d = smoothPath(pts);
+      const dy = ser.labelDy ?? -11;
       s += `<path d="${d}" class="ln ${ser.cls}"/>`;
       if (!ser.noDots) {
         pts.forEach(([px, py], i) => {
           s += `<circle cx="${r1(px)}" cy="${r1(py)}" r="4" class="dot ${ser.cls}"/>`;
-          if (ser.labels) {
+          if (ser.labels && ser.labels[i]) {
             const anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
             const dx = i === 0 ? 6 : i === pts.length - 1 ? -4 : 0;
-            s += `<text x="${r1(px + dx)}" y="${r1(py - 11)}" text-anchor="${anchor}" class="pt-lbl">${MS.esc(ser.labels[i])}</text>`;
+            s += `<text x="${r1(px + dx)}" y="${r1(py + dy)}" text-anchor="${anchor}" class="pt-lbl">${MS.esc(ser.labels[i])}</text>`;
           }
         });
       }
+    });
+    return s + "</svg>";
+  };
+
+  /* Horizontal Stacked Bar Chart (for Paper [1] Fig. 9 & Paper [4] Fig. 7)
+   * rows: [{ label, parts: [{ value, color, name }], totalLabel }] */
+  MS.stackedBarH = function (rows, opts) {
+    const w = 520, rowH = 54, padL = 152, padR = 68, h = rows.length * rowH + 34;
+    const maxTotal = opts && opts.max ? opts.max : Math.max(...rows.map((r) => r.parts.reduce((a, p) => a + p.value, 0)), 1);
+    const barW = w - padL - padR;
+
+    let s = `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="${MS.esc((opts && opts.aria) || "Stacked breakdown")}">`;
+    rows.forEach((r, i) => {
+      const y = 8 + i * rowH;
+      s += `<text x="0" y="${y + 22}" class="lbl">${MS.esc(r.label)}</text>`;
+      let curX = padL;
+      r.parts.forEach((p) => {
+        if (p.value <= 0) return;
+        const pw = Math.max(2, (p.value / maxTotal) * barW);
+        s += `<rect x="${r1(curX)}" y="${y + 8}" width="${r1(pw)}" height="20" rx="3" fill="${p.color}">
+                <title>${MS.esc(p.name)}: ${p.value}</title>
+              </rect>`;
+        curX += pw;
+      });
+      if (r.totalLabel) {
+        s += `<text x="${r1(curX + 8)}" y="${y + 22}" class="val">${MS.esc(r.totalLabel)}</text>`;
+      }
+    });
+
+    if (opts && opts.legend) {
+      let lx = 0;
+      const ly = h - 8;
+      opts.legend.forEach((lg) => {
+        s += `<rect x="${lx}" y="${ly - 9}" width="9" height="9" rx="2" fill="${lg.color}"/>
+              <text x="${lx + 14}" y="${ly - 1}" class="sub">${MS.esc(lg.name)}</text>`;
+        lx += lg.name.length * 6.5 + 30;
+      });
+    }
+    return s + "</svg>";
+  };
+
+  /* Paired Horizontal Comparison Bars (for Paper [5] Naive vs Macro-Period Decoder)
+   * rows: [{ label, a, b, badge }] */
+  MS.pairedBarH = function (rows, opts) {
+    const w = 1000, rowH = 56, padL = 165, padR = 140, h = rows.length * rowH + 16;
+    const maxV = Math.max(...rows.flatMap((r) => [r.a, r.b]), 1) * 1.1;
+    const scale = (v) => (v / maxV) * (w - padL - padR);
+
+    let s = `<svg viewBox="0 0 ${w} ${h}" class="chart" role="img" aria-label="${MS.esc((opts && opts.aria) || "Comparison chart")}">`;
+    rows.forEach((r, i) => {
+      const y = 8 + i * rowH;
+      const wa = Math.max(4, scale(r.a));
+      const wb = Math.max(4, scale(r.b));
+      s += `<text x="0" y="${y + 18}" class="lbl">${MS.esc(r.label)}</text>
+            <text x="0" y="${y + 34}" class="sub">${MS.esc(r.badge)}</text>
+            <rect x="${padL}" y="${y + 4}" width="${r1(wa)}" height="14" rx="4" class="bar-cpu"/>
+            <text x="${r1(padL + wa + 8)}" y="${y + 15}" class="sub">${r.a.toFixed(1)} ${opts.unit}</text>
+            <rect x="${padL}" y="${y + 22}" width="${r1(wb)}" height="14" rx="4" class="bar-gpu"/>
+            <text x="${r1(padL + wb + 8)}" y="${y + 33}" class="val">${r.b.toFixed(1)} ${opts.unit}</text>`;
     });
     return s + "</svg>";
   };
