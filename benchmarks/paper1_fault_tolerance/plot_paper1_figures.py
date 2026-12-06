@@ -116,7 +116,7 @@ def generate_html():
 </head>
 <body>
   <h1>Paper [1] Reproduced Experimental Figures (Joshi &amp; Vadhiyar, FTHP-MPI, 2025)</h1>
-  <p>Aggregated from <code>paper1_benchmark/shared_results_paper1.csv</code> across laptops: <b>{', '.join(laptops_set)}</b></p>
+  <p>Aggregated from <code>benchmarks/paper1_fault_tolerance/shared_results_paper1.csv</code> across laptops: <b>{', '.join(laptops_set)}</b></p>
 
   <div class="grid">
     <div class="card">

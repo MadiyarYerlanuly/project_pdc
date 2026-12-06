@@ -100,19 +100,21 @@ td {{ border: 0.5pt solid #888; padding: 2pt 4pt; vertical-align: middle; font-s
 tt {{ font-family: monospace; }}
 """
 
-for out_path in [
-    Path(r"C:\Users\User\.gemini\antigravity\scratch\project_pdc\proposal\Progress_Report_W10.pdf"),
-    Path(r"C:\Users\User\Downloads\Progress_Report_W10.pdf")
-]:
-    story = pymupdf.Story(html=html, user_css=css)
-    writer = pymupdf.DocumentWriter(str(out_path))
-    mediabox = pymupdf.paper_rect("a4")
-    where = mediabox + (38, 34, -38, -34)
-    more = 1
-    while more:
-        dev = writer.begin_page(mediabox)
-        more, _ = story.place(where)
-        story.draw(dev)
-        writer.end_page()
-    writer.close()
-    print("Generated ->", out_path)
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+out_path = REPO_ROOT / "docs" / "reports" / "Progress_Report_W10.pdf"
+out_path.parent.mkdir(parents=True, exist_ok=True)
+
+story = pymupdf.Story(html=html, user_css=css)
+writer = pymupdf.DocumentWriter(str(out_path))
+mediabox = pymupdf.paper_rect("a4")
+where = mediabox + (38, 34, -38, -34)
+more = 1
+while more:
+    dev = writer.begin_page(mediabox)
+    more, _ = story.place(where)
+    story.draw(dev)
+    writer.end_page()
+writer.close()
+print("Generated ->", out_path)

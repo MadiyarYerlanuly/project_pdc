@@ -26,7 +26,7 @@ import uuid
 from publish_paper4 import FIELDS, SHARED_PATH, publish, source_revision
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parent.parent
 
 
 def compile_engine(output):
@@ -196,8 +196,8 @@ def load_known_fleet_rates(current_label, cpu_mhs, gpu_info):
         except Exception:
             pass
 
-    # Also seed from local_benchmark/shared_results.csv if other teammates already ran that!
-    shared_cpu = ROOT / "local_benchmark" / "shared_results.csv"
+    # Also seed from benchmarks/local_cpu/shared_results.csv if other teammates already ran that!
+    shared_cpu = ROOT / "benchmarks" / "local_cpu" / "shared_results.csv"
     if shared_cpu.exists():
         try:
             with shared_cpu.open(newline="", encoding="utf-8") as f:

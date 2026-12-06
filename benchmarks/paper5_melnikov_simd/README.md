@@ -22,12 +22,12 @@ This directory contains standalone, side-by-side C implementations designed for 
 
 ### Option A: Run All 3 Proofs with One Command (Windows / Mac / Linux)
 ```bash
-python paper5_melnikov_proof/run_paper5_proof.py
+python benchmarks/paper5_melnikov_simd/run_paper5_proof.py
 ```
 
 ### Option B: Compile & Run Individual C Files Directly (GCC / WSL)
 ```bash
-cd paper5_melnikov_proof
+cd benchmarks/paper5_melnikov_simd
 
 # 1. Run Naive Method:
 gcc -O3 naive_div_every_step.c -o naive && ./naive

@@ -8,8 +8,8 @@ import tempfile
 import time
 
 REMOTE = "https://github.com/MadiyarYerlanuly/project_pdc.git"
-BRANCH = "benchmark/local-cpu"
-SHARED_PATH = Path("local_benchmark/shared_results.csv")
+BRANCH = "main"
+SHARED_PATH = Path("benchmarks/local_cpu/shared_results.csv")
 FIELDS = ["run_id", "run_utc", "source_revision", "source_dirty", "laptop_label",
           "workload", "method", "threads", "trial", "start", "candidates",
           "elapsed_seconds", "throughput_per_second", "checksum", "matches",
@@ -30,8 +30,8 @@ def source_details(root):
     revision = git(["rev-parse", "HEAD"], cwd=root, check=False)
     if revision.returncode:
         return "unknown", "unknown"
-    state = git(["status", "--porcelain", "--", "local_benchmark/benchmark.c",
-                 "local_benchmark/run_benchmark.py", "src_w6_w7/src/sha256_serial.c",
+    state = git(["status", "--porcelain", "--", "benchmarks/local_cpu/benchmark.c",
+                 "benchmarks/local_cpu/run_benchmark.py", "src_w6_w7/src/sha256_serial.c",
                  "src_w6_w7/include/sha256.h"], cwd=root)
     return revision.stdout.strip(), "yes" if state.stdout.strip() else "no"
 

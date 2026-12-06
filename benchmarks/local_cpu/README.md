@@ -18,20 +18,18 @@ or real-world password-cracking results.
 From Terminal on macOS or the Ubuntu shell in WSL on Windows:
 
 ```sh
-git clone --branch benchmark/local-cpu https://github.com/MadiyarYerlanuly/project_pdc.git
+git clone https://github.com/MadiyarYerlanuly/project_pdc.git
 cd project_pdc
-python3 local_benchmark/run_benchmark.py --label Atabek
+python3 benchmarks/local_cpu/run_benchmark.py --label Atabek
 ```
 
-If you already have the repository, fetch the branch and switch to it only
-after saving any local work: `git fetch origin` and
-`git switch --track origin/benchmark/local-cpu`. The program compiles into a
-temporary directory, saves a unique local CSV in `benchmark_results/`, and
-automatically appends the run to the shared GitHub file:
-[`local_benchmark/shared_results.csv`](https://github.com/MadiyarYerlanuly/project_pdc/blob/benchmark/local-cpu/local_benchmark/shared_results.csv).
-Each teammate should replace `Atabek` with their name. GitHub results are on the
-`benchmark/local-cpu` branch. Before running again, update your clean checkout
-with `git pull --ff-only` to pick up the latest version of the benchmark.
+If you already have the repository, update your clean checkout with
+`git pull --ff-only`. The program compiles into a temporary directory, saves a
+unique local CSV in `benchmark_results/`, and automatically appends the run to
+the shared GitHub file:
+[`benchmarks/local_cpu/shared_results.csv`](shared_results.csv).
+Each teammate should replace `Atabek` with their name. Use `--local-only` to
+run locally without pushing to GitHub.
 
 Publishing requires network access, repository write permission, Git configured
 with `user.name` and `user.email`, and an authenticated HTTPS credential helper
@@ -67,7 +65,7 @@ retry it without rerunning the benchmark. Use `--local-only` to skip publishing.
 
 If OpenMP compilation fails, the script reports **serial only** and still runs
 the single-thread comparison. Install/configure OpenMP to collect scaling data.
-Set `CC` to choose a compiler, for example `CC=gcc-14 python3 local_benchmark/run_benchmark.py`.
+Set `CC` to choose a compiler, for example `CC=gcc-14 python3 benchmarks/local_cpu/run_benchmark.py`.
 
 ## Measurement and options
 
@@ -83,10 +81,10 @@ to the same laptop's one-thread incremental SHA-256 result.
 Examples:
 
 ```sh
-python3 local_benchmark/run_benchmark.py --label Atabek --repeats 10
-python3 local_benchmark/run_benchmark.py --label Madiyar --threads 1,2,4,8 --hash-count 2000000
-python3 local_benchmark/run_benchmark.py --label Atabek --threads 1 --local-only
-python3 local_benchmark/run_benchmark.py --publish-existing benchmark_results/my_saved_run.csv
+python3 benchmarks/local_cpu/run_benchmark.py --label Atabek --repeats 10
+python3 benchmarks/local_cpu/run_benchmark.py --label Madiyar --threads 1,2,4,8 --hash-count 2000000
+python3 benchmarks/local_cpu/run_benchmark.py --label Atabek --threads 1 --local-only
+python3 benchmarks/local_cpu/run_benchmark.py --publish-existing benchmark_results/my_saved_run.csv
 ```
 
 Explicit thread counts require OpenMP. Automatic thread selection uses 1, 2 and

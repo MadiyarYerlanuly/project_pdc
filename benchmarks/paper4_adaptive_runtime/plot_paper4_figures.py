@@ -127,8 +127,8 @@ def generate_html():
 </style>
 </head>
 <body>
-  <h1>📊 Paper [4] Reproduced Experimental Figures (Bhosale, Kale &amp; IBM Research, 2026)</h1>
-  <p>Generated automatically from <code>paper4_benchmark/shared_results_paper4.csv</code> across team laptops.</p>
+  <h1>Paper [4] Reproduced Experimental Figures (Bhosale, Kale &amp; IBM Research, 2026)</h1>
+  <p>Generated automatically from <code>benchmarks/paper4_adaptive_runtime/shared_results_paper4.csv</code> across team laptops.</p>
 
   <div class="card">
     <h2>Table II (Reproduced): Diversified Heterogeneous Laptop Fleet Configuration</h2>

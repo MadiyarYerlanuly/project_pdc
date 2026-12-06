@@ -1,7 +1,7 @@
 # Mini-Spark — Web Frontend (Cluster Control Center)
 
 Control center and visualization layer for the cluster, covering every item in
-**PROJECT_WIKI.md § 4.2**:
+**[docs/PROJECT_WIKI.md](../docs/PROJECT_WIKI.md) § 4.2**:
 
 | Wiki requirement | Where in the UI |
 | --- | --- |
@@ -30,8 +30,8 @@ Plain HTML/CSS/JS, **no build step and no CDN** — the demo hotspot may have no
 ## Files
 
 ```
-index.html          layout
-css/styles.css      "fresh glass" theme (aurora background + frosted cards)
+index.html          responsive Bento UI layout (C.R.A.P. architecture)
+css/styles.css      clean Bento Control Center design system & responsive grid
 js/sha256.js        pure-JS SHA-256 (crypto.subtle is unavailable on http://192.168.x.x)
 js/keyspace.js      Base-36 index <-> password, same CHARSET/order as sha256_serial.c
 js/api.js           backend interface, API contract, constants, benchmark data

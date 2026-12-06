@@ -1,4 +1,4 @@
-"""Append local Paper [4] benchmark CSV rows to shared_results_paper4.csv on GitHub."""
+"""Append local Paper [1] benchmark CSV rows to shared_results_paper1.csv on GitHub."""
 import csv
 import hashlib
 import os
@@ -8,16 +8,18 @@ import tempfile
 import time
 
 REMOTE = "https://github.com/MadiyarYerlanuly/project_pdc.git"
-BRANCH = "benchmark/paper4-adaptive-runtime"
-SHARED_PATH = Path("paper4_benchmark/shared_results_paper4.csv")
+BRANCH = "main"
+SHARED_PATH = Path("benchmarks/paper1_fault_tolerance/shared_results_paper1.csv")
 
 FIELDS = [
     "run_id", "run_utc", "source_revision", "laptop_label",
-    "mechanism", "figure_ref", "device_type", "device_name",
-    "threads_or_cus", "parameter_name", "parameter_value", "trial",
-    "total_time_ms", "compute_time_ms", "comm_or_overhead_ms",
-    "ckpt_ms", "restore_ms", "load_balance_ms", "restart_ms",
-    "throughput_mhs", "efficiency_pct", "platform", "compiler", "openmp"
+    "experiment", "figure_ref", "strategy", "nodes", "failures_injected",
+    "weibull_mtbf_ms", "ckpt_create_c_ms", "young_daly_tau_ms", "trial",
+    "useful_work_ms", "ckpt_overhead_ms", "restore_shrink_ms",
+    "rollback_ms", "log_removal_ms", "total_time_ms",
+    "useful_pct", "ckpt_pct", "restore_pct", "rollback_pct", "log_pct",
+    "cluster_throughput_mhs", "application_efficiency_pct",
+    "platform", "compiler", "openmp"
 ]
 
 
@@ -51,7 +53,7 @@ def publish(csv_path, root, remote=REMOTE, branch=BRANCH, retries=5):
     name = git(["config", "--get", "user.name"], cwd=root, check=False).stdout.strip() or rows[0]["laptop_label"]
     email = git(["config", "--get", "user.email"], cwd=root, check=False).stdout.strip() or f"{rows[0]['laptop_label']}@users.noreply.github.com"
 
-    with tempfile.TemporaryDirectory(prefix="pdc-paper4-pub-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="pdc-paper1-pub-") as temporary:
         checkout = Path(temporary) / "repo"
         git(["clone", "--quiet", "--depth", "1", "--branch", branch, remote, checkout])
         git(["config", "user.name", name], cwd=checkout)
@@ -78,7 +80,7 @@ def publish(csv_path, root, remote=REMOTE, branch=BRANCH, retries=5):
                 writer.writerows(previous)
                 writer.writerows(additions)
             git(["add", str(SHARED_PATH)], cwd=checkout)
-            git(["commit", "-q", "-m", f"Append Paper [4] benchmark results ({rows[0]['laptop_label']})"], cwd=checkout)
+            git(["commit", "-q", "-m", f"Append Paper [1] fault-tolerance results ({rows[0]['laptop_label']})"], cwd=checkout)
             pushed = git(["push", "origin", f"HEAD:refs/heads/{branch}"], cwd=checkout, check=False)
             if pushed.returncode == 0:
                 print(f"Published {len(additions)} trial rows to {SHARED_PATH} on {branch} (run {run_id}).")

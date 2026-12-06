@@ -17,7 +17,7 @@ import uuid
 from publish_results import publish, source_details
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parent.parent
 KEYSPACE = 36 ** 5
 
 
@@ -28,7 +28,7 @@ def compile_program(output):
     else:
         compiler = [shutil.which("cc") or shutil.which("gcc") or ""]
     if not compiler[0]:
-        raise RuntimeError("No C compiler found. Install a C compiler; see local_benchmark/README.md.")
+        raise RuntimeError("No C compiler found. Install a C compiler; see benchmarks/local_cpu/README.md.")
     common = compiler + ["-O3", "-std=c11", str(HERE / "benchmark.c"),
                          str(ROOT / "src_w6_w7/src/sha256_serial.c"), "-o", str(output)]
     options = [["-fopenmp"]]
@@ -152,7 +152,7 @@ def main():
                 publish(out, ROOT)
             except (RuntimeError, OSError) as exc:
                 raise RuntimeError(f"Results remain saved locally at {out.resolve()}.\n"
-                                   f"To retry: python3 local_benchmark/run_benchmark.py --publish-existing {shlex.quote(str(out.resolve()))}\n{exc}") from exc
+                                   f"To retry: python3 benchmarks/local_cpu/run_benchmark.py --publish-existing {shlex.quote(str(out.resolve()))}\n{exc}") from exc
 
 
 if __name__ == "__main__":

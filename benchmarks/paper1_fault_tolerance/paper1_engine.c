@@ -15,7 +15,7 @@
  *      - Useful Work, Checkpoint Creation, Restore/Shrink, Rollback, Log Removal
  * ============================================================================ */
 
-#include "../src_w6_w7/include/sha256.h"
+#include "../../src_w6_w7/include/sha256.h"
 #include <inttypes.h>
 #include <math.h>
 #include <stdint.h>

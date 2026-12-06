@@ -31,7 +31,7 @@ import uuid
 from publish_paper1 import FIELDS, publish, source_revision
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parent.parent
 
 
 def compile_engine(output):
