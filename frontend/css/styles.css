@@ -1087,6 +1087,30 @@ input[type="range"] {
 }
 
 /* ================================================================= BENCHMARKS VIEW */
+.bench-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bench-tabs {
+  background: var(--bg-card);
+  padding: 4px;
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+.bench-tabs [role="tab"][aria-selected="true"] {
+  background: var(--bg-subtle);
+  box-shadow: none;
+}
+
+/* Remove vertical gap leakage when tabpanels use hidden="until-found" */
+#view-analytics > [role="tabpanel"][hidden="until-found"] {
+  margin-block-start: -20px;
+}
+
 .kpi-row-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1131,40 +1155,94 @@ input[type="range"] {
 .chart .ln.ideal { stroke: var(--ink-placeholder); stroke-dasharray: 5 5; stroke-width: 1.5; }
 .chart .ln.teal { stroke: var(--chart-done); }
 .chart .ln.indigo { stroke: var(--chart-primary); }
+.chart .ln.coral { stroke: var(--err-dot); }
 .chart .dot.teal { fill: var(--chart-done); }
 .chart .dot.indigo { fill: var(--chart-primary); }
+.chart .dot.coral { fill: var(--err-dot); }
 .chart .pt-lbl { fill: var(--ink-primary); font-size: 11.5px; font-weight: 600; font-family: var(--font-mono); }
 .chart .ref { stroke: var(--warn-dot); stroke-dasharray: 4 4; stroke-width: 1.5; }
 .chart .ref-lbl { fill: var(--warn-fg); font-size: 11px; font-weight: 600; }
 
-.data-table-wrap {
-  overflow-x: auto;
+/* Responsive tables with sticky headers & container-query stacked fallback */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(500px, 80vh);
+  container-type: inline-size;
 }
-.data-table-wrap table {
+.table-wrapper table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.875rem;
 }
-.data-table-wrap th,
-.data-table-wrap td {
-  padding: 11px 14px;
-  text-align: left;
-  border-block-end: 1px solid var(--border-hairline);
+.table-wrapper thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
 }
-.data-table-wrap th {
+.table-wrapper thead th {
+  background: var(--bg-card);
   font-size: 0.8125rem;
   font-weight: 650;
   color: var(--ink-secondary);
+  padding: 11px 14px;
+  text-align: left;
+  border-block-end: 1px solid var(--border-hairline);
+  white-space: nowrap;
 }
-.data-table-wrap td {
-  font-family: var(--font-mono);
+.table-wrapper tbody th,
+.table-wrapper tbody td {
+  padding: 11px 14px;
+  text-align: left;
+  border-block-end: 1px solid var(--border-hairline);
+  white-space: nowrap;
 }
-.data-table-wrap td:first-child {
+.table-wrapper tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--bg-card);
   font-family: var(--font-sans);
   font-weight: 600;
 }
-.data-table-wrap tr.hi td {
+.table-wrapper tbody td {
+  font-family: var(--font-mono);
+}
+.table-wrapper tr.hi th,
+.table-wrapper tr.hi td {
   background: var(--accent-tint);
+}
+
+@container (width < 420px) {
+  .table-wrapper :is(table, thead, tbody, tr, th, td) {
+    display: block;
+  }
+  .table-wrapper thead {
+    display: none;
+  }
+  .table-wrapper tr {
+    margin-block-end: 12px;
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .table-wrapper tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--bg-subtle);
+  }
+  .table-wrapper tbody td::before {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+  .table-wrapper td:nth-child(2)::before { content: var(--label-2, "") ": "; }
+  .table-wrapper td:nth-child(3)::before { content: var(--label-3, "") ": "; }
+  .table-wrapper td:nth-child(4)::before { content: var(--label-4, "") ": "; }
+  .table-wrapper td:nth-child(5)::before { content: var(--label-5, "") ": "; }
+  .table-wrapper td:nth-child(6)::before { content: var(--label-6, "") ": "; }
+  .table-wrapper td:nth-child(7)::before { content: var(--label-7, "") ": "; }
 }
 
 /* ================================================================= EVENT & RECOVERY LOG VIEW */

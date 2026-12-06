@@ -144,6 +144,8 @@
     if (app.snap) renderCharts(app.snap);
   });
 
+  wireTabs('[aria-label="Benchmark research suite"]');
+
   /* ================================================================ NATIVE DIALOGS */
   const resultDialog = $("resultDialog");
   const settingsDialog = $("settingsDialog");
@@ -744,12 +746,24 @@
     }
   }
 
-  /* ================================================================ BENCHMARKS */
+  /* ================================================================ BENCHMARKS (W10 + PAPER 1 + PAPER 4 + PAPER 5) */
+  function buildTable(headers, rowsHtml) {
+    const vars = headers
+      .slice(1)
+      .map((h, idx) => `--label-${idx + 2}:"${h.replace(/"/g, "")}"`)
+      .join(";");
+    const ths = headers.map((h) => `<th scope="col">${MS.esc(h)}</th>`).join("");
+    return `<table style='${vars}'><thead><tr>${ths}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  }
+
   let benchRendered = false;
   async function renderBenchmarks() {
     if (benchRendered || !app.backend) return;
-    const B = await app.backend.getBenchmarks();
+    const rawB = await app.backend.getBenchmarks();
+    const B = Object.assign({}, MS.BENCHMARKS, rawB);
     benchRendered = true;
+
+    // 1. W10 Core Scaling
     $("benchMachine").textContent = `${B.machine} · logarithmic scale (MH/s)`;
     const gpu = B.backends.find((b) => /GPU/.test(b.label));
     if (gpu) $("hlGpu").textContent = gpu.speedup.toFixed(1) + "×";
@@ -783,17 +797,176 @@
       series: [{ values: B.weak.map((r) => r.eff), cls: "indigo", labels: B.weak.map((r) => r.eff.toFixed(1) + "%") }],
     });
 
-    let tbl = "<table><thead><tr><th>Experiment</th><th>Configuration</th><th>Candidates</th><th>Time (s)</th><th>Throughput</th><th>Speedup</th><th>Efficiency</th></tr></thead><tbody>";
+    let w10Rows = "";
     B.strong.forEach((r) => {
-      tbl += `<tr class="${r.n === 6 ? "hi" : ""}"><td>Strong · CPU${r.n === 6 ? " (Anti-Choke)" : ""}</td><td>${r.n} ${r.n === 1 ? "thread" : "threads"}</td><td>2,000,000</td><td>${r.time.toFixed(4)}</td><td>${r.mhs.toFixed(2)} MH/s</td><td>${r.speedup.toFixed(2)}×</td><td>${r.eff.toFixed(2)}%</td></tr>`;
+      w10Rows += `<tr class="${r.n === 6 ? "hi" : ""}"><th scope="row">Strong · CPU${r.n === 6 ? " (Anti-Choke)" : ""}</th><td>${r.n} ${r.n === 1 ? "thread" : "threads"}</td><td>2,000,000</td><td>${r.time.toFixed(4)}</td><td>${r.mhs.toFixed(2)} MH/s</td><td>${r.speedup.toFixed(2)}×</td><td>${r.eff.toFixed(2)}%</td></tr>`;
     });
     B.weak.forEach((r) => {
-      tbl += `<tr><td>Weak · Cluster</td><td>${r.n} ${r.n === 1 ? "node" : "nodes"}</td><td>${MS.fmtInt(r.hashes)}</td><td>${r.time.toFixed(4)}</td><td>${r.mhs.toFixed(2)} MH/s</td><td>${r.n.toFixed(2)}×</td><td>${r.eff.toFixed(2)}%</td></tr>`;
+      w10Rows += `<tr><th scope="row">Weak · Cluster</th><td>${r.n} ${r.n === 1 ? "node" : "nodes"}</td><td>${MS.fmtInt(r.hashes)}</td><td>${r.time.toFixed(4)}</td><td>${r.mhs.toFixed(2)} MH/s</td><td>${r.n.toFixed(2)}×</td><td>${r.eff.toFixed(2)}%</td></tr>`;
     });
     if (gpu) {
-      tbl += `<tr class="hi"><td>OpenCL GPU Offload</td><td>80 CU</td><td>10,000,000</td><td>—</td><td>${gpu.mhs.toFixed(2)} MH/s</td><td>${gpu.speedup.toFixed(1)}×</td><td>~2% CPU</td></tr>`;
+      w10Rows += `<tr class="hi"><th scope="row">OpenCL GPU Offload</th><td>80 CU</td><td>10,000,000</td><td>—</td><td>${gpu.mhs.toFixed(2)} MH/s</td><td>${gpu.speedup.toFixed(1)}×</td><td>~2% CPU</td></tr>`;
     }
-    $("benchTable").innerHTML = tbl + "</tbody></table>";
+    $("benchTable").innerHTML = buildTable(
+      ["Experiment", "Configuration", "Candidates", "Time (s)", "Throughput", "Speedup", "Efficiency"],
+      w10Rows
+    );
+
+    // 2. Paper [1] Fault Tolerance
+    const P1 = B.paper1;
+    if (P1) {
+      $("chartP1Fig8").innerHTML = MS.lineChart({
+        xs: P1.nodes,
+        yMin: 28,
+        yMax: 108,
+        yTicks: [40, 60, 80, 100],
+        yFmt: (v) => v + "%",
+        xFmt: (v) => v + (v === 1 ? " node" : " nodes"),
+        aria: "Paper 1 Application Efficiency under failures",
+        ref: { y: 85, label: "H2 >85%" },
+        refAlign: "center",
+        series: [
+          { values: P1.fig8.full, cls: "ideal", noDots: true },
+          { values: P1.fig8.pure, cls: "coral", labelDy: 16, labels: P1.fig8.pure.map((v) => v.toFixed(0) + "%") },
+          { values: P1.fig8.hybrid, cls: "teal", labelDy: -10, labels: P1.fig8.hybrid.map((v) => v.toFixed(1) + "%") },
+        ],
+      });
+
+      $("chartP1Fig9").innerHTML = MS.stackedBarH(
+        P1.fig9.map((r) => ({
+          label: r.label,
+          totalLabel: r.useful.toFixed(1) + "% useful",
+          parts: [
+            { name: "Useful Work", value: r.useful, color: "var(--chart-done)" },
+            { name: "Rollback", value: r.rollback, color: "var(--err-dot)" },
+            { name: "Restore/Shrink", value: r.restore, color: "var(--chart-primary)" },
+            { name: "Checkpoint", value: r.ckpt, color: "var(--warn-dot)" },
+          ],
+        })),
+        {
+          max: 118,
+          aria: "Execution time breakdown at 5 nodes",
+          legend: [
+            { name: "Useful", color: "var(--chart-done)" },
+            { name: "Rollback", color: "var(--err-dot)" },
+            { name: "Restore", color: "var(--chart-primary)" },
+            { name: "Ckpt", color: "var(--warn-dot)" },
+          ],
+        }
+      );
+
+      const p1Rows = P1.youngDaly
+        .map(
+          (r) =>
+            `<tr><th scope="row">${MS.esc(r.laptop)}</th><td>3,819.4 ms</td><td>${r.c1.toFixed(2)} ms</td><td>${r.tau1.toFixed(1)} ms</td><td>763.9 ms</td><td>${r.c5.toFixed(2)} ms</td><td>${r.tau5.toFixed(1)} ms</td></tr>`
+        )
+        .join("");
+      $("tableP1").innerHTML = buildTable(
+        ["Teammate Node", "1-Node MTBF", "1-Node Ckpt (C)", "1-Node Optimal Tau", "5-Node MTBF", "5-Node Ckpt (C)", "5-Node Optimal Tau"],
+        p1Rows
+      );
+    }
+
+    // 3. Paper [4] Adaptive Runtime
+    const P4 = B.paper4;
+    if (P4) {
+      $("chartP4Lb").innerHTML = MS.lineChart({
+        xs: P4.lb.pes,
+        yMin: 0,
+        yMax: 640,
+        yTicks: [0, 200, 400, 600],
+        yFmt: (v) => v + "ms",
+        xFmt: (v) => v + " PEs",
+        aria: "Rate-aware load balancing vs static split",
+        series: [
+          { values: P4.lb.noLb, cls: "coral", labels: P4.lb.noLb.map((v) => v.toFixed(0) + "ms") },
+          { values: P4.lb.rateAware, cls: "teal", labels: P4.lb.rateAware.map((v) => v.toFixed(1) + "ms") },
+        ],
+      });
+
+      $("chartP4Modes").innerHTML = MS.stackedBarH(
+        P4.modes.map((m) => ({
+          label: m.label,
+          totalLabel: m.total.toFixed(1) + " ms",
+          parts: [
+            { name: "Restart", value: m.restart, color: "var(--err-dot)" },
+            { name: "Load Balance", value: m.lb, color: "var(--chart-primary)" },
+            { name: "Checkpoint", value: m.ckpt, color: "var(--warn-dot)" },
+            { name: "Restore", value: m.restore, color: "var(--chart-done)" },
+          ],
+        })),
+        {
+          max: 100,
+          aria: "Interruption recovery modes overhead",
+          legend: [
+            { name: "Restart", color: "var(--err-dot)" },
+            { name: "Rebalance", color: "var(--chart-primary)" },
+            { name: "Ckpt", color: "var(--warn-dot)" },
+          ],
+        }
+      );
+
+      $("chartP4Int").innerHTML = MS.lineChart({
+        xs: P4.interruptions.counts,
+        yMin: 300,
+        yMax: 640,
+        yTicks: [300, 400, 500, 600],
+        yFmt: (v) => v + "ms",
+        xFmt: (v) => v + (v === 1 ? " crash" : " crashes"),
+        aria: "Job time across interruptions",
+        series: [
+          { values: P4.interruptions.withoutReb, cls: "coral", labelDy: -10, labels: P4.interruptions.withoutReb.map((v) => v.toFixed(0) + "ms") },
+          { values: P4.interruptions.withReb, cls: "indigo", labelDy: 16, labels: P4.interruptions.withReb.map((v, i) => (i === 0 ? "" : v.toFixed(0) + "ms")) },
+        ],
+      });
+
+      const odfRows = P4.odf
+        .map(
+          (r) =>
+            `<tr><th scope="row">${MS.esc(r.laptop)}</th><td>${r.odf1.toFixed(1)} ms</td><td>${r.odf4.toFixed(1)} ms</td><td>${r.odf16.toFixed(1)} ms</td><td>${r.odf64.toFixed(1)} ms</td></tr>`
+        )
+        .join("");
+      $("tableP4Odf").innerHTML = buildTable(
+        ["Laptop", "ODF = 1", "ODF = 4", "ODF = 16", "ODF = 64"],
+        odfRows
+      );
+
+      const fleetRows = P4.fleet
+        .map(
+          (r) =>
+            `<tr class="${r.mhs > 250 ? "hi" : ""}"><th scope="row">${MS.esc(r.laptop)}</th><td>${MS.esc(r.device)}</td><td>${r.mhs.toFixed(2)} MH/s</td><td>${r.cpuMhs.toFixed(2)} MH/s</td><td>${(r.mhs / r.cpuMhs).toFixed(1)}×</td></tr>`
+        )
+        .join("");
+      $("tableP4Fleet").innerHTML = buildTable(
+        ["Teammate Node", "GPU Accelerator", "OpenCL GPU Speed", "Multi-Core CPU Speed", "GPU vs CPU Gain"],
+        fleetRows
+      );
+    }
+
+    // 4. Paper [5] Macro-Period State Decoder
+    const P5 = B.paper5;
+    if (P5) {
+      $("chartP5Bars").innerHTML = MS.pairedBarH(
+        P5.laptops.map((r) => ({
+          label: r.laptop,
+          a: r.naiveMops,
+          b: r.paper5Mops,
+          badge: `${r.speedup.toFixed(2)}× speedup`,
+        })),
+        { unit: "M/s", aria: "Naive division vs Paper 5 state decoder" }
+      );
+
+      const p5Rows = P5.laptops
+        .map(
+          (r) =>
+            `<tr class="${r.speedup >= 2.5 ? "hi" : ""}"><th scope="row">${MS.esc(r.laptop)}</th><td>${r.naiveMops.toFixed(1)} M/s</td><td>25,000,000</td><td>${r.paper5Mops.toFixed(1)} M/s</td><td>385</td><td>${r.speedup.toFixed(2)}×</td></tr>`
+        )
+        .join("");
+      $("tableP5").innerHTML = buildTable(
+        ["Teammate Node", "Naive (/36 Every Step)", "Naive Divisions (5M)", "Paper [5] Odometer", "Paper [5] Divisions (5M)", "Speedup"],
+        p5Rows
+      );
+    }
   }
 
   /* ================================================================ RESULT MODAL */

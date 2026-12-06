@@ -294,66 +294,255 @@
         </div>
       </main>
 
-      <!-- =============================================== VIEW 2: BENCHMARKS -->
+      <!-- =============================================== VIEW 2: BENCHMARKS (ALL SUITES IN ONE PLACE) -->
       <section id="view-analytics" class="view-stack" hidden aria-label="Scaling benchmarks">
-        <div class="kpi-row-3">
-          <article class="surface-card kpi-summary-card">
-            <span class="kpi-eyebrow">OpenCL GPU Offload (H1)</span>
-            <strong class="kpi-large mono" id="hlGpu">85.1×</strong>
-            <p>197.48 MH/s vs 2.38 MH/s Serial · ~2% host CPU usage</p>
-          </article>
-          <article class="surface-card kpi-summary-card">
-            <span class="kpi-eyebrow">4-Node Weak Scaling (H3)</span>
-            <strong class="kpi-large mono" id="hlWeak">94.88%</strong>
-            <p>1M hashes per node · exceeds 90% cluster efficiency target</p>
-          </article>
-          <article class="surface-card kpi-summary-card">
-            <span class="kpi-eyebrow">Heterogeneous Load Balance</span>
-            <strong class="kpi-large mono" id="hlLb">96.06%</strong>
-            <p>Pull-based TaskChunk scheduling across asymmetric hardware</p>
-          </article>
+        <div class="bench-toolbar">
+          <div class="seg-tabs bench-tabs" role="tablist" aria-label="Benchmark research suite">
+            <button type="button" role="tab" id="btab-w10" aria-selected="true" data-bsuite="w10">W10 Core Scaling</button>
+            <button type="button" role="tab" id="btab-p1" aria-selected="false" data-bsuite="p1">Paper [1] Fault Tolerance</button>
+            <button type="button" role="tab" id="btab-p4" aria-selected="false" data-bsuite="p4">Paper [4] Adaptive Runtime</button>
+            <button type="button" role="tab" id="btab-p5" aria-selected="false" data-bsuite="p5">Paper [5] State Decoder</button>
+          </div>
         </div>
 
-        <div class="grid-benchmarks">
-          <article class="surface-card span-full">
-            <div class="card-header">
-              <div class="card-heading-group">
-                <h2>Execution Backends Comparison</h2>
-                <p id="benchMachine">Logarithmic throughput scale (MH/s)</p>
-              </div>
+        <!-- SUITE 1: W10 CORE -->
+        <div role="tabpanel" id="bpanel-w10" aria-labelledby="btab-w10">
+          <div class="view-stack">
+            <div class="kpi-row-3">
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">OpenCL GPU Offload (H1)</span>
+                <strong class="kpi-large mono" id="hlGpu">85.1×</strong>
+                <p>197.48 MH/s vs 2.38 MH/s Serial · ~2% host CPU usage</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">4-Node Weak Scaling (H3)</span>
+                <strong class="kpi-large mono" id="hlWeak">94.88%</strong>
+                <p>1M hashes per node · exceeds 90% cluster efficiency target</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Heterogeneous Load Balance</span>
+                <strong class="kpi-large mono" id="hlLb">96.06%</strong>
+                <p>Pull-based TaskChunk scheduling across asymmetric hardware</p>
+              </article>
             </div>
-            <div id="chartBackends"></div>
-          </article>
 
-          <article class="surface-card">
-            <div class="card-header">
-              <div class="card-heading-group">
-                <h2>Strong Scaling</h2>
-                <p>Fixed 2M candidates across 1–8 OpenMP CPU threads</p>
-              </div>
-            </div>
-            <div id="chartStrong"></div>
-          </article>
+            <div class="grid-benchmarks">
+              <article class="surface-card span-full">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Execution Backends Comparison</h2>
+                    <p id="benchMachine">Logarithmic throughput scale (MH/s)</p>
+                  </div>
+                </div>
+                <div id="chartBackends"></div>
+              </article>
 
-          <article class="surface-card">
-            <div class="card-header">
-              <div class="card-heading-group">
-                <h2>Weak Scaling</h2>
-                <p>1M candidates per worker node across 1–4 nodes</p>
-              </div>
-            </div>
-            <div id="chartWeak"></div>
-          </article>
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Strong Scaling</h2>
+                    <p>Fixed 2M candidates across 1–8 OpenMP CPU threads</p>
+                  </div>
+                </div>
+                <div id="chartStrong"></div>
+              </article>
 
-          <article class="surface-card span-full">
-            <div class="card-header">
-              <div class="card-heading-group">
-                <h2>Experimental Measurements</h2>
-                <p>Source dataset: src_w10/results_w10_scaling.csv</p>
-              </div>
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Weak Scaling</h2>
+                    <p>1M candidates per worker node across 1–4 nodes</p>
+                  </div>
+                </div>
+                <div id="chartWeak"></div>
+              </article>
+
+              <article class="surface-card span-full">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2 id="w10TableTitle">Experimental Measurements</h2>
+                    <p>Source dataset: src_w10/results_w10_scaling.csv</p>
+                  </div>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="w10TableTitle" class="table-wrapper" id="benchTable"></div>
+              </article>
             </div>
-            <div class="data-table-wrap" id="benchTable"></div>
-          </article>
+          </div>
+        </div>
+
+        <!-- SUITE 2: PAPER [1] FAULT TOLERANCE -->
+        <div role="tabpanel" id="bpanel-p1" aria-labelledby="btab-p1" hidden="until-found">
+          <div class="view-stack">
+            <div class="kpi-row-3">
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">5-Node Hybrid Efficiency (H2)</span>
+                <strong class="kpi-large mono">85.76%</strong>
+                <p>Shadow Master + 500 ms incremental checkpoints vs 40.54% pure checkpointing</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Checkpoint Overhead</span>
+                <strong class="kpi-large mono">1.20%</strong>
+                <p>Non-blocking state piggybacked onto 500 ms heartbeat packets</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Young-Daly Interval (5 Nodes)</span>
+                <strong class="kpi-large mono">81–124 ms</strong>
+                <p>Measured optimal checkpoint interval across all 5 team laptops</p>
+              </article>
+            </div>
+
+            <div class="grid-benchmarks">
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Application Efficiency Under Failures (Fig. 8)</h2>
+                    <p>Mini-Spark Hybrid (green) vs Full Replication (dashed) vs Pure Checkpointing (red)</p>
+                  </div>
+                </div>
+                <div id="chartP1Fig8"></div>
+              </article>
+
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Execution Time Breakdown at 5 Nodes (Fig. 9)</h2>
+                    <p>Percentage of runtime spent in useful computation vs recovery overhead</p>
+                  </div>
+                </div>
+                <div id="chartP1Fig9"></div>
+              </article>
+
+              <article class="surface-card span-full">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2 id="p1TableTitle">Young-Daly Optimal Checkpointing Table (5 Team Laptops)</h2>
+                    <p>Reproducing Ref [1] (Joshi &amp; Vadhiyar, FTHP-MPI, 2025) under Weibull(0.7) failures</p>
+                  </div>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="p1TableTitle" class="table-wrapper" id="tableP1"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUITE 3: PAPER [4] ADAPTIVE RUNTIME -->
+        <div role="tabpanel" id="bpanel-p4" aria-labelledby="btab-p4" hidden="until-found">
+          <div class="view-stack">
+            <div class="kpi-row-3">
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Rate-Aware Load Balancing</span>
+                <strong class="kpi-large mono">21.6×</strong>
+                <p>26.6 ms dynamic scheduling vs 574.1 ms static split at 16 PEs</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">In-Memory + Rebalance (Mode C)</span>
+                <strong class="kpi-large mono">17.57 ms</strong>
+                <p>4.7× lower interruption overhead than Filesystem checkpointing (81.89 ms)</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Measured 5-Laptop GPU Peak</span>
+                <strong class="kpi-large mono">1.14 GH/s</strong>
+                <p>Combined Apple M4, M3, M2, and Intel Iris Xe OpenCL throughput</p>
+              </article>
+            </div>
+
+            <div class="grid-benchmarks">
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Heterogeneous Load Balancing (Fig. 3)</h2>
+                    <p>Completion time (ms, lower is better): Rate-Aware LB vs No LB</p>
+                  </div>
+                </div>
+                <div id="chartP4Lb"></div>
+              </article>
+
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Checkpoint &amp; Recovery Modes (Fig. 7)</h2>
+                    <p>Stacked overhead (ms) across Mode A (Disk), Mode B (RAM), and Mode C (RAM + LB)</p>
+                  </div>
+                </div>
+                <div id="chartP4Modes"></div>
+              </article>
+
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Runtime Under Spot Interruptions (Fig. 8)</h2>
+                    <p>Total job time (ms) across 0, 1, 2, and 4 node interruptions</p>
+                  </div>
+                </div>
+                <div id="chartP4Int"></div>
+              </article>
+
+              <article class="surface-card">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2 id="p4OdfTitle">Overdecomposition Factor (ODF 1–64)</h2>
+                    <p>Execution time (ms) hiding network latency across 5 laptops</p>
+                  </div>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="p4OdfTitle" class="table-wrapper" id="tableP4Odf"></div>
+              </article>
+
+              <article class="surface-card span-full">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2 id="p4FleetTitle">Heterogeneous 5-Laptop Cluster Hardware Profile (Table II)</h2>
+                    <p>Reproducing Ref [4] (Bhosale et al., UIUC &amp; IBM Research, 2026) on team hardware</p>
+                  </div>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="p4FleetTitle" class="table-wrapper" id="tableP4Fleet"></div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUITE 4: PAPER [5] STATE DECODER -->
+        <div role="tabpanel" id="bpanel-p5" aria-labelledby="btab-p5" hidden="until-found">
+          <div class="view-stack">
+            <div class="kpi-row-3">
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Division Reduction (5M Keys)</span>
+                <strong class="kpi-large mono">99.9985%</strong>
+                <p>385 integer divisions (Macro-Period 65,536) instead of 25,000,000</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Peak x86_64 Decoder Speedup</span>
+                <strong class="kpi-large mono">2.87×</strong>
+                <p>421.6 Mops/s in-place L1 odometer vs 146.8 Mops/s naive /36 loop</p>
+              </article>
+              <article class="surface-card kpi-summary-card">
+                <span class="kpi-eyebrow">Peak ARM64 Throughput</span>
+                <strong class="kpi-large mono">627.7 M/s</strong>
+                <p>Zero false sharing on thread-local stack buffers across 5 laptops</p>
+              </article>
+            </div>
+
+            <div class="grid-benchmarks">
+              <article class="surface-card span-full">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2>Naive Base-36 Division vs Paper [5] Macro-Period State Decoder</h2>
+                    <p>Single-core candidate generation rate (million candidates/sec) across 5 team laptops</p>
+                  </div>
+                </div>
+                <div id="chartP5Bars"></div>
+              </article>
+
+              <article class="surface-card span-full">
+                <div class="card-header">
+                  <div class="card-heading-group">
+                    <h2 id="p5TableTitle">Head-to-Head State Decoder Measurements</h2>
+                    <p>Reproducing Ref [5] (Melnikov, 2026) localized state decoder + odometer stepping</p>
+                  </div>
+                </div>
+                <div tabindex="0" role="region" aria-labelledby="p5TableTitle" class="table-wrapper" id="tableP5"></div>
+              </article>
+            </div>
+          </div>
         </div>
       </section>
 
