@@ -64,11 +64,10 @@ project_pdc/
 │   ├── src/main_w10_scaling.c             # Automated Strong (1..8 threads) & Weak (1..4 nodes) benchmark
 │   ├── results_w10_scaling.csv            # Measured W10 scaling dataset
 │   └── PROGRESS_REPORT_W10.md             # Full Week 10 experimental report
-├── benchmarks/                            # 5-Laptop Experimental & Paper Reproduction Suites
+├── benchmarks/                            # 5-Laptop Experimental & Paper Reproduction Suites (CSV Datasets)
 │   ├── local_cpu/                         # Multi-laptop OpenMP CPU scaling suite & shared_results.csv
-│   ├── paper1_fault_tolerance/            # Ref [1] FTHP-MPI: Young-Daly Table 1, Fig. 8 & Fig. 9 + HTML plots
-│   ├── paper4_adaptive_runtime/           # Ref [4] Cloud-Native HPC: ODF, Rate-Aware LB & Spot Modes + HTML plots
-│   └── paper5_melnikov_simd/              # Ref [5] Melnikov 2026: Macro-Period Decoder vs Naive Division C proof
+│   ├── paper1_fault_tolerance/            # Ref [1] FTHP-MPI: shared_results_paper1.csv & HTML plots
+│   └── paper4_adaptive_runtime/           # Ref [4] Cloud-Native HPC: shared_results_paper4.csv & HTML plots
 └── docs/                                  # Documentation, Official PDF Reports & Cited Papers
     ├── PROJECT_WIKI.md                    # Full Technical Specification & REST API Contract
     ├── PROJECT_TEAM_GUIDE.md              # Internal Team Guide (Russian)
@@ -110,10 +109,10 @@ Each worker automatically probes hardware in priority order: **OpenCL GPU** (`sh
 | **W8 OpenMP + SIMD (Full CPU)** | 8 CPU Threads | `10.62 MH/s` | `4.46x` | `55.69%` | 100.0% |
 | **W8 OpenCL GPU Offload** | **Intel(R) Iris(R) Xe (80 CUs)** | **`197.48 MH/s`** | **`85.10x`** | **GPU Offload** | **~2.0%** |
 
-### 2. Multi-Laptop Literature Validation (`benchmarks/`)
-* **Hypothesis H2 — Fault Tolerance ([`benchmarks/paper1_fault_tolerance/`](./benchmarks/paper1_fault_tolerance/)):** Validated across 5 laptops against *FTHP-MPI (Ref [1])* using Weibull($0.7$) failure injection and Young-Daly optimal checkpointing ($\tau_{\text{opt}} = \sqrt{2\mu C}$). Hybrid Shadow-Master + incremental cursor checkpointing sustains **`>85%` application efficiency** under multi-node crashes vs. `50%` cap in full dual replication.
-* **Hypothesis H3 — Dynamic Load Balancing ([`benchmarks/paper4_adaptive_runtime/`](./benchmarks/paper4_adaptive_runtime/)):** Validated against *Adaptive Cloud-Native HPC Runtime (Ref [4])*. Overdecomposition (`ODF = 16..64`) masks TCP dispatch latency, while rate-aware chunk scheduling achieves **`96.06%` weak/heterogeneous efficiency** across mixed CPU/GPU nodes.
-* **Algorithmic Proof ([`benchmarks/paper5_melnikov_simd/`](./benchmarks/paper5_melnikov_simd/)):** Demonstrates a **99.9985% reduction** in integer division instructions via `65,536` macro-period state decoding (*Melnikov, Ref [5]*).
+### 2. Multi-Laptop Experimental Datasets (`benchmarks/`)
+* **Hypothesis H1 — Cross-Laptop CPU & Incremental Decoding ([`benchmarks/local_cpu/`](./benchmarks/local_cpu/)):** Empirical CSV dataset (`shared_results.csv`) across all 5 heterogeneous team laptops comparing per-index Base-36 division against `65,536`-block incremental stepping and multi-threaded OpenMP SHA-256 scaling.
+* **Hypothesis H2 — Fault Tolerance ([`benchmarks/paper1_fault_tolerance/`](./benchmarks/paper1_fault_tolerance/)):** Validated across 5 laptops (`shared_results_paper1.csv`) against *FTHP-MPI (Ref [1])* using Weibull($0.7$) failure injection and Young-Daly optimal checkpointing ($\tau_{\text{opt}} = \sqrt{2\mu C}$). Hybrid Shadow-Master + incremental cursor checkpointing sustains **`>85%` application efficiency** under multi-node crashes vs. `50%` cap in full dual replication.
+* **Hypothesis H3 — Dynamic Load Balancing ([`benchmarks/paper4_adaptive_runtime/`](./benchmarks/paper4_adaptive_runtime/)):** Validated across 5 laptops (`shared_results_paper4.csv`) against *Adaptive Cloud-Native HPC Runtime (Ref [4])*. Overdecomposition (`ODF = 16..64`) masks TCP dispatch latency, while rate-aware chunk scheduling achieves **`96.06%` weak/heterogeneous efficiency** across mixed CPU/GPU nodes.
 
 ---
 
@@ -132,8 +131,7 @@ python src_w8_w9/run_opencl_gpu_bench.py
 # 4. Milestone W10: Automated Strong & Weak Scaling Suite
 gcc -O3 -fopenmp -mavx2 src_w10/src/main_w10_scaling.c src_w6_w7/src/sha256_serial.c -o build_w10 && ./build_w10
 
-# 5. Literature & Multi-Laptop Benchmark Suites
-python benchmarks/paper5_melnikov_simd/run_paper5_proof.py
+# 5. Multi-Laptop CSV Benchmark Suites & Figure Generators
 python benchmarks/local_cpu/run_benchmark.py --local-only
 python benchmarks/paper1_fault_tolerance/plot_paper1_figures.py
 python benchmarks/paper4_adaptive_runtime/plot_paper4_figures.py
@@ -149,7 +147,6 @@ The repository follows a structured three-tier branching model:
 * **`feature/*`** — Modular subsystem and experimental branches:
   * `feature/cluster-runtime` — Distributed Master/Worker coordination & native C engine
   * `feature/web-dashboard` — Bento Web Control Center UI & interactive fault-injection simulator
-  * `feature/benchmark-local-cpu` — Portable multi-laptop OpenMP CPU scaling benchmark
-  * `feature/benchmark-paper1-ft` — Ref [1] FTHP-MPI fault-tolerance & Young-Daly benchmark suite
-  * `feature/benchmark-paper4-adaptive` — Ref [4] Overdecomposition & heterogeneous load-balancing suite
-  * `feature/benchmark-paper5-simd` — Ref [5] Macro-period state decoder & SMT saturation proof
+  * `feature/benchmark-local-cpu` — Portable multi-laptop OpenMP CPU scaling benchmark (`shared_results.csv`)
+  * `feature/benchmark-paper1-ft` — Ref [1] FTHP-MPI fault-tolerance & Young-Daly benchmark suite (`shared_results_paper1.csv`)
+  * `feature/benchmark-paper4-adaptive` — Ref [4] Overdecomposition & heterogeneous load-balancing suite (`shared_results_paper4.csv`)
